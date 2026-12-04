@@ -21,6 +21,7 @@ export function reportJobStatus(
   module,
   navigate = (url) => window.location.assign(url)
 ) {
+  const pollingTimeout = 5000
   const message = module.querySelector('[data-status-message]')
   const spinner = module.querySelector('[data-status-spinner]')
   const { statusUrl, readyUrl } = module.dataset
@@ -35,7 +36,8 @@ export function reportJobStatus(
 
   async function checkStatus() {
     const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 15000)
+    const readyTimeout = 15000
+    const timeout = window.setTimeout(() => controller.abort(), readyTimeout)
     try {
       const response = await fetch(statusUrl, {
         headers: { Accept: 'application/json' },
@@ -57,7 +59,7 @@ export function reportJobStatus(
       if (status !== 'pending' && status !== 'processing') {
         throw new Error('Invalid report status')
       }
-      window.setTimeout(checkStatus, 5000)
+      window.setTimeout(checkStatus, pollingTimeout)
     } catch {
       if (spinner) {
         spinner.hidden = true
@@ -69,7 +71,7 @@ export function reportJobStatus(
     }
   }
 
-  window.setTimeout(checkStatus, 5000)
+  window.setTimeout(checkStatus, pollingTimeout)
 }
 
 export function reportJobDownload(link) {

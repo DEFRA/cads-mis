@@ -9,10 +9,10 @@ import {
   isValidReportPeriod,
   reportPeriodOptions
 } from '../report/report-period.js'
+import { statusCodes } from '../common/constants/status-codes.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const statuses = ['pending', 'processing', 'complete', 'failed', 'expired']
 
 function getReportKey(request) {
   const { reportKey } = request.params
@@ -39,7 +39,6 @@ async function readStatus(request) {
   const result = await getReportJob(request, reportKey, jobId)
   if (
     result?.jobId !== jobId ||
-    !statuses.includes(result.status) ||
     typeof result.isReady !== 'boolean' ||
     (result.status === 'complete' && !result.isReady) ||
     (result.status !== 'complete' && result.isReady)
@@ -82,7 +81,7 @@ export const startReportJobController = {
             periodError:
               'Select a valid year and month before the current month'
           })
-          .code(400)
+          .code(statusCodes.badRequest)
       )
     }
 
@@ -105,11 +104,13 @@ export const startReportJobController = {
             reportPath,
             status: 'start-unavailable'
           })
-          .code(502)
+          .code(statusCodes.badGateway)
       )
     }
     return noStore(
-      h.redirect(`${jobPath(reportKey, result.jobId)}?download=1`).code(303)
+      h
+        .redirect(`${jobPath(reportKey, result.jobId)}?download=1`)
+        .code(statusCodes.seeOther)
     )
   }
 }
@@ -131,7 +132,9 @@ export const reportJobPageController = {
       status = await readStatus(request)
     } catch (error) {
       request.log(['error', 'report-job-status'], error)
-      return statusView(h, reportKey, jobId, 'unavailable').code(502)
+      return statusView(h, reportKey, jobId, 'unavailable').code(
+        statusCodes.badGateway
+      )
     }
 
     if (status !== 'complete') {
@@ -160,7 +163,9 @@ export const reportJobPageController = {
         ['error', 'report-job-download'],
         'Unable to retrieve a valid report download link'
       )
-      return statusView(h, reportKey, jobId, 'download-unavailable').code(502)
+      return statusView(h, reportKey, jobId, 'download-unavailable').code(
+        statusCodes.badGateway
+      )
     }
   }
 }
