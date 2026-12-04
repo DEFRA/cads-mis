@@ -11,7 +11,11 @@ import {
 } from 'govuk-frontend'
 
 import { yearMonthPicker } from '../../server/common/components/yearMonthPicker/year-month-picker.js'
-import { downloadForm } from '../../server/common/components/downloadForm/download-form.js'
+import {
+  reportJobSubmit,
+  reportJobStatus,
+  reportJobDownload
+} from '../../server/common/components/reportJob/report-job.js'
 import { initModule } from '../../server/common/helpers/init.js'
 
 createAll(Button)
@@ -22,4 +26,6 @@ createAll(Radios)
 createAll(SkipLink)
 
 initModule('year-month-picker', yearMonthPicker)
-initModule('download-form', downloadForm)
+initModule('report-job-submit', reportJobSubmit)
+initModule('report-job-status', reportJobStatus)
+initModule('report-job-download', reportJobDownload)

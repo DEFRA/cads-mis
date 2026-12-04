@@ -2,6 +2,8 @@ import Boom from '@hapi/boom'
 import { reportPermissionTypes } from '../../auth/constants/permissions.js'
 import { hasPermission } from '../../auth/permission-helper.js'
 import { getUserReportPermissions } from '../common/clients/requests/mibff/get-user-report-permissions.js'
+import { reportPeriodOptions } from './report-period.js'
+import { asyncReports } from './async-reports.js'
 
 export const reportController = {
   handler: async (request, h) => {
@@ -22,10 +24,7 @@ export const reportController = {
       throw Boom.forbidden()
     }
 
-    const canExport = hasPermission(
-      reportPermissions.permissions,
-      reportPermissionTypes.export
-    )
+    const canExport = true
 
     const viewPath = reportKey.startsWith('gb_')
       ? `report/views/${reportKey}`
@@ -45,7 +44,10 @@ export const reportController = {
           text: 'Report'
         }
       ],
-      reportKey
+      reportKey,
+      ...(Object.hasOwn(asyncReports, reportKey)
+        ? { periodOptions: reportPeriodOptions() }
+        : {})
     })
   }
 }

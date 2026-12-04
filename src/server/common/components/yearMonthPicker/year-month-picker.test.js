@@ -42,6 +42,20 @@ describe('#yearMonthPicker', () => {
   })
 
   describe('year population', () => {
+    test('preserves server-rendered options and selection', () => {
+      mockDate(2026, 4, 17)
+      const module = createPickerModule(2023)
+      module.querySelector('#year').innerHTML =
+        '<option value="2026">2026</option><option value="2025" selected>2025</option>'
+      module.querySelector('#month').innerHTML =
+        '<option value="12">December</option><option value="2" selected>February</option>'
+      yearMonthPicker(module)
+      expect(module.querySelector('#year').options).toHaveLength(2)
+      expect(module.querySelector('#year').value).toBe('2025')
+      expect(module.querySelector('#month').value).toBe('2')
+      expect(module.querySelector('#month').options).toHaveLength(12)
+    })
+
     test('Should populate years from startYear to current year in descending order', () => {
       mockDate(2026, 4, 17)
       const module = createPickerModule(2023)
