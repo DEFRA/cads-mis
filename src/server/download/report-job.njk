@@ -1,0 +1,38 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block content %}
+  {% if status == 'pending' or status == 'processing' %}
+    {{ appHeading({ text: 'Your report is being prepared' }) }}
+    <p class="govuk-body">This may take several minutes. You can stay on this page or return to it later.</p>
+    <div data-module="report-job-status" data-status-url="{{ jobPath }}/status" data-ready-url="{{ jobPath }}?download=1">
+      <span class="app-report-job-spinner" data-status-spinner aria-hidden="true" hidden></span>
+      <p class="govuk-body" role="status" aria-live="polite" data-status-message>Check the status to see when your report is ready.</p>
+      <form method="get" action="{{ jobPath }}">
+        {{ govukButton({ text: 'Check status', classes: 'govuk-button--secondary' }) }}
+      </form>
+    </div>
+  {% elif status == 'complete' %}
+    {{ appHeading({ text: 'Your report is ready' }) }}
+    <p class="govuk-body">The download link is available for up to 15 minutes. Return to this page to request a new link if it expires.</p>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ downloadUrl }}" {% if autoDownload %}data-module="report-job-download"{% endif %}>Download the report</a>
+    </p>
+  {% elif status == 'failed' %}
+    {{ appHeading({ text: 'Your report could not be prepared' }) }}
+    <p class="govuk-body">Try requesting the report again. If the problem continues, contact your administrator.</p>
+  {% elif status == 'expired' %}
+    {{ appHeading({ text: 'Your report has expired' }) }}
+    <p class="govuk-body">You will need to request the report again.</p>
+  {% elif status == 'start-unavailable' %}
+    {{ appHeading({ text: 'We could not confirm your report request' }) }}
+    <p class="govuk-body">Your report may still be preparing. Do not submit another request immediately, as this could create a duplicate. Contact your administrator if you need help.</p>
+  {% else %}
+    {{ appHeading({ text: 'There is a problem checking your report' }) }}
+    <p class="govuk-body">We could not {% if status == 'download-unavailable' %}get a download link{% else %}check the report status{% endif %}. Try checking again.</p>
+    <form method="get" action="{{ jobPath }}">
+      {{ govukButton({ text: 'Check status' }) }}
+    </form>
+  {% endif %}
+  <p class="govuk-body"><a class="govuk-link" href="{{ reportPath }}">Return to the report form</a></p>
+{% endblock %}

@@ -10,6 +10,7 @@ This service now runs as part of the unified CADS local platform, alongside the 
 
 - [Requirements](#requirements)
   - [Node.js](#nodejs)
+- [Asynchronous report downloads](#asynchronous-report-downloads)
 - [Server-side Caching](#server-side-caching)
 - [Redis](#redis)
 - [Local Development](#local-development)
@@ -42,6 +43,19 @@ To use the correct version of Node.js for this application, via nvm:
 cd cads-mis
 nvm use
 ```
+
+## Asynchronous report downloads
+
+The GB cattle deaths, imports and registrations reports create backend jobs and
+redirect to a shared status page. JavaScript checks the job every 5 seconds; without JavaScript, users can
+check manually. Once ready, the report is downloaded directly using a short-lived
+signed URL, rather than passing the file through the application or API gateway.
+The status page can be revisited while the job remains available.
+The deprecated synchronous report download route is no longer available.
+
+The submit button and post/redirect/get journey reduce accidental duplicate
+requests, but do not guarantee deduplication across tabs, retries or concurrent
+submissions. A backend idempotency mechanism is needed for that guarantee.
 
 ## Server-side Caching
 

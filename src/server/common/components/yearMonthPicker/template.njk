@@ -7,7 +7,8 @@
       label: {
         text: "Year"
       },
-      items: []
+      errorMessage: params.errorMessage,
+      items: params.years or []
     })
   }}
 
@@ -17,7 +18,7 @@
       label: {
         text: "Month"
       },
-      items: []
+      items: params.months or []
     })
   }}
 </div>

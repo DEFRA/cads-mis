@@ -32,11 +32,13 @@ function yearMonthPicker(module) {
   }
 
   // Populate years (descending)
-  for (let year = endYear; year >= startYear; year--) {
-    const option = document.createElement('option')
-    option.value = year
-    option.textContent = year
-    yearSelect.appendChild(option)
+  if (!yearSelect.options.length) {
+    for (let year = endYear; year >= startYear; year--) {
+      const option = document.createElement('option')
+      option.value = year
+      option.textContent = year
+      yearSelect.appendChild(option)
+    }
   }
 
   // Update months when year changes
@@ -49,7 +51,7 @@ function yearMonthPicker(module) {
   })
 
   // Initial population
-  updateMonths(endYear)
+  updateMonths(Number.parseInt(yearSelect.value))
 
   function updateMonths(selectedYear, previousYear) {
     const currentYear = now.getFullYear()
