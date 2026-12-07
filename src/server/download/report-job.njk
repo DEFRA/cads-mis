@@ -16,11 +16,11 @@
     {{ appHeading({ text: 'Your report is ready' }) }}
     <p class="govuk-body">The report has been created and should be downloaded automatically.</p>
     <p class="govuk-body">If not please use the link below to download it manually.</p>
-    <p class="govuk-body">The download link is available for up to 15 minutes.</p>
-    <p class="govuk-body">Return to the report form and resubmit the request if it expires.</p>
     <p class="govuk-body">
       <a class="govuk-link" href="{{ downloadUrl }}" {% if autoDownload %}data-module="report-job-download"{% endif %}>Download the report</a>
     </p>
+    <p class="govuk-body">The download link is available for up to 15 minutes.</p>
+    <p class="govuk-body">Return to the report form and resubmit the request if it expires.</p>
   {% elif status == 'failed' %}
     {{ appHeading({ text: 'Your report could not be prepared' }) }}
     <p class="govuk-body">Try requesting the report again. If the problem continues, contact your administrator.</p>
