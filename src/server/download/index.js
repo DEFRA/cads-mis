@@ -1,5 +1,9 @@
-import { downloadController } from './controller.js'
 import { authRequired } from '../../auth/auth-required.js'
+import {
+  startReportJobController,
+  reportJobPageController,
+  reportJobStatusController
+} from './report-job-controller.js'
 
 export const download = {
   plugin: {
@@ -8,15 +12,30 @@ export const download = {
       server.route([
         {
           method: 'POST',
-          path: '/download/{reportKey}',
+          path: '/report/{reportKey}/jobs',
           options: {
-            auth: {
-              strategy: 'session',
-              mode: 'try'
-            },
+            auth: { strategy: 'session', mode: 'try' },
             pre: [authRequired]
           },
-          ...downloadController
+          ...startReportJobController
+        },
+        {
+          method: 'GET',
+          path: '/report/{reportKey}/jobs/{jobId}',
+          options: {
+            auth: { strategy: 'session', mode: 'try' },
+            pre: [authRequired]
+          },
+          ...reportJobPageController
+        },
+        {
+          method: 'GET',
+          path: '/report/{reportKey}/jobs/{jobId}/status',
+          options: {
+            auth: { strategy: 'session', mode: 'try' },
+            pre: [authRequired]
+          },
+          ...reportJobStatusController
         }
       ])
     }

@@ -7,17 +7,20 @@
       label: {
         text: "Year"
       },
-      items: []
+      errorMessage: params.errorMessage,
+      items: params.years or []
     })
   }}
 
-  {{ govukSelect({
+  {% if not params.yearOnly %}
+    {{ govukSelect({
       id: "month",
       name: "month",
       label: {
         text: "Month"
       },
-      items: []
+      items: params.months or []
     })
-  }}
+    }}
+  {% endif %}
 </div>

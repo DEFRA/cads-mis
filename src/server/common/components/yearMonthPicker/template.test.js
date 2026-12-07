@@ -28,4 +28,14 @@ describe('#yearMonthPicker template', () => {
     expect($('select[name="year"]')).toHaveLength(1)
     expect($('select[name="month"]')).toHaveLength(1)
   })
+
+  test('renders only the year select in year-only mode', () => {
+    const $ = renderComponent('yearMonthPicker', {
+      startYear: 2024,
+      yearOnly: true
+    })
+
+    expect($('select[name="year"]')).toHaveLength(1)
+    expect($('select[name="month"]')).toHaveLength(0)
+  })
 })
