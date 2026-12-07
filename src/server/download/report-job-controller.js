@@ -7,6 +7,7 @@ import {
 } from '../common/clients/requests/mibff/report-jobs.js'
 import {
   isValidReportPeriod,
+  isValidReportYear,
   reportPeriodOptions
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
@@ -71,15 +72,19 @@ export const startReportJobController = {
     const reportKey = getReportKey(request)
     const reportPath = `/report/${reportKey}`
     const { year, month } = request.payload ?? {}
-    if (!isValidReportPeriod(year, month)) {
+    const yearOnly = reportKey === 'gb_cattle_deaths'
+    if (
+      yearOnly ? !isValidReportYear(year) : !isValidReportPeriod(year, month)
+    ) {
       return noStore(
         h
           .view(`report/views/${reportKey}`, {
             pageTitle: `Error: ${asyncReports[reportKey]}`,
             reportKey,
             periodOptions: reportPeriodOptions(year, month),
-            periodError:
-              'Select a valid year and month before the current month'
+            periodError: yearOnly
+              ? 'Select a valid year'
+              : 'Select a valid year and month before the current month'
           })
           .code(statusCodes.badRequest)
       )
@@ -89,7 +94,7 @@ export const startReportJobController = {
     try {
       result = await createReportJob(request, reportKey, {
         year: String(year),
-        month: String(month).padStart(2, '0'),
+        ...(!yearOnly && { month: String(month).padStart(2, '0') }),
         reportType: 'xlsx'
       })
       if (!result?.jobId || !jobIdPattern.test(result.jobId)) {

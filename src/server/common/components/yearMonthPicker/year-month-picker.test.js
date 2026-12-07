@@ -2,8 +2,8 @@ import { JSDOM } from 'jsdom'
 import { renderComponent } from '../../../../../tests/helpers/component-helpers.js'
 import { yearMonthPicker } from './year-month-picker.js'
 
-function createPickerModule(startYear) {
-  const $ = renderComponent('yearMonthPicker', { startYear })
+function createPickerModule(startYear, yearOnly = false) {
+  const $ = renderComponent('yearMonthPicker', { startYear, yearOnly })
   const html = $.html()
   const dom = new JSDOM(html)
   global.document = dom.window.document
@@ -42,6 +42,32 @@ describe('#yearMonthPicker', () => {
   })
 
   describe('year population', () => {
+    test('populates years when the month select is absent', () => {
+      mockDate(2026, 4, 17)
+      const module = createPickerModule(2023, true)
+
+      yearMonthPicker(module)
+
+      expect(
+        Array.from(
+          module.querySelector('#year').options,
+          (option) => option.value
+        )
+      ).toEqual(['2026', '2025', '2024', '2023'])
+      expect(module.querySelector('#month')).toBeNull()
+    })
+
+    test('preserves server-rendered year selection in year-only mode', () => {
+      const module = createPickerModule(2023, true)
+      module.querySelector('#year').innerHTML =
+        '<option value="2024">2024</option><option value="2023" selected>2023</option>'
+
+      yearMonthPicker(module)
+
+      expect(module.querySelector('#year').options).toHaveLength(2)
+      expect(module.querySelector('#year').value).toBe('2023')
+    })
+
     test('preserves server-rendered options and selection', () => {
       mockDate(2026, 4, 17)
       const module = createPickerModule(2023)

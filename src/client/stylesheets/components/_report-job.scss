@@ -1,12 +1,17 @@
 .app-report-job-spinner:not([hidden]) {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-right: 0.4em;
-  border: 0.2em solid #b1b4b6;
-  border-top-color: #0b0c0c;
+  display: block;
+  width: 2em;
+  height: 2em;
+  margin: 0 auto;
+  border: 0.4em solid #b1b4b6;
+  border-top-color: #1d70b8;
   border-radius: 50%;
   animation: report-job-spin 1s linear infinite;
+}
+
+.app-report-job-spinner:not([hidden]) ~ [data-status-message],
+.app-report-job-spinner:not([hidden]) ~ form {
+  display: none;
 }
 
 @keyframes report-job-spin {

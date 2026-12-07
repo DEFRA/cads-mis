@@ -40,15 +40,22 @@ export function reportPeriodOptions(year, month, now = new Date()) {
   }
 }
 
+export function isValidReportYear(year, now = new Date()) {
+  if (!/^\d{4}$/.test(String(year))) {
+    return false
+  }
+  const latest = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  return Number(year) >= startYear && Number(year) <= latest.getFullYear()
+}
+
 export function isValidReportPeriod(year, month, now = new Date()) {
-  if (!/^\d{4}$/.test(String(year)) || !/^\d{1,2}$/.test(String(month))) {
+  if (!isValidReportYear(year, now) || !/^\d{1,2}$/.test(String(month))) {
     return false
   }
   const numericYear = Number(year)
   const numericMonth = Number(month)
   const latest = new Date(now.getFullYear(), now.getMonth() - 1, 1)
   return (
-    numericYear >= startYear &&
     numericMonth >= january &&
     numericMonth <= december &&
     (numericYear < latest.getFullYear() ||

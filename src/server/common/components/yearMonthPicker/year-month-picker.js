@@ -27,7 +27,7 @@ function yearMonthPicker(module) {
   const yearSelect = module.querySelector('select[id$="year"]')
   const monthSelect = module.querySelector('select[id$="month"]')
 
-  if (!yearSelect || !monthSelect) {
+  if (!yearSelect) {
     return
   }
 
@@ -39,6 +39,10 @@ function yearMonthPicker(module) {
       option.textContent = year
       yearSelect.appendChild(option)
     }
+  }
+
+  if (!monthSelect) {
+    return
   }
 
   // Update months when year changes

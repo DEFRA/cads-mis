@@ -28,6 +28,7 @@ describe.each(Object.keys(asyncReports))(
   (reportKey) => {
     const reportPath = `/report/${reportKey}`
     const jobPath = `${reportPath}/jobs/${jobId}`
+    const yearOnly = reportKey === 'gb_cattle_deaths'
     let server
 
     beforeAll(async () => {
@@ -63,8 +64,13 @@ describe.each(Object.keys(asyncReports))(
       expect(response.payload).toContain(`action="${reportPath}/jobs"`)
       expect(response.payload).toContain(asyncReports[reportKey])
       expect(response.payload).toContain('value="2016"')
-      expect(response.payload).toContain('January')
-      expect(response.payload).toContain('December')
+      if (yearOnly) {
+        expect(response.payload).not.toContain('name="month"')
+      } else {
+        expect(response.payload).toContain('name="month"')
+        expect(response.payload).toContain('January')
+        expect(response.payload).toContain('December')
+      }
     })
 
     test('creates one job with the existing parameter format and redirects', async () => {
@@ -72,7 +78,7 @@ describe.each(Object.keys(asyncReports))(
         method: 'POST',
         url: `${reportPath}/jobs`,
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        payload: 'year=2020&month=3'
+        payload: yearOnly ? 'year=2020' : 'year=2020&month=3'
       })
       expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe(`${jobPath}?download=1`)
@@ -81,7 +87,9 @@ describe.each(Object.keys(asyncReports))(
       expect(createReportJob).toHaveBeenCalledWith(
         expect.anything(),
         reportKey,
-        { year: '2020', month: '03', reportType: 'xlsx' }
+        yearOnly
+          ? { year: '2020', reportType: 'xlsx' }
+          : { year: '2020', month: '03', reportType: 'xlsx' }
       )
     })
 
@@ -102,26 +110,53 @@ describe.each(Object.keys(asyncReports))(
       expect(createReportJob).toHaveBeenCalledOnce()
     })
 
-    test.each([
-      { year: '2015', month: '1' },
-      { year: '9999', month: '1' },
-      { year: '2020', month: '13' },
-      { year: '2020', month: 'invalid' },
-      { year: '', month: '' }
-    ])('rejects invalid period %o without creating a job', async (payload) => {
+    test.each(
+      yearOnly
+        ? [{ year: '2015' }, { year: '9999' }, { year: '' }, {}]
+        : [
+            { year: '2015', month: '1' },
+            { year: '9999', month: '1' },
+            { year: '2020', month: '13' },
+            { year: '2020', month: 'invalid' },
+            { year: '2020' },
+            { year: '', month: '' }
+          ]
+    )('rejects invalid period %o without creating a job', async (payload) => {
       const response = await server.inject({
         method: 'POST',
         url: `${reportPath}/jobs`,
         payload
       })
       expect(response.statusCode).toBe(400)
-      expect(response.payload).toContain('Select a valid year and month')
+      expect(response.payload).toContain(
+        yearOnly ? 'Select a valid year' : 'Select a valid year and month'
+      )
       expect(response.payload).toContain(asyncReports[reportKey])
       expect(response.payload).toContain(`action="${reportPath}/jobs"`)
       expect(response.payload).toContain('id="year-error"')
       expect(response.payload).toContain('aria-describedby="year-error"')
+      if (yearOnly) {
+        expect(response.payload).not.toContain('name="month"')
+      }
       expect(createReportJob).not.toHaveBeenCalled()
     })
+
+    if (yearOnly) {
+      test('does not forward a supplied month', async () => {
+        const response = await server.inject({
+          method: 'POST',
+          url: `${reportPath}/jobs`,
+          payload: { year: '2020', month: '3' }
+        })
+
+        expect(response.statusCode).toBe(303)
+        expect(createReportJob).toHaveBeenCalledWith(
+          expect.anything(),
+          reportKey,
+          { year: '2020', reportType: 'xlsx' }
+        )
+      })
+    }
 
     test.each(['pending', 'processing'])(
       'renders manual check and polling for %s',
