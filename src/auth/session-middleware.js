@@ -85,7 +85,7 @@ async function refreshTokenIfNeeded(session, sessionId, request) {
   }
 
   try {
-    const oidcClient = getOidcClient()
+    const oidcClient = await getOidcClient()
     const refreshedToken = await oidcClient.refresh(tokenSet.refresh_token)
 
     refreshedToken.refresh_token =
