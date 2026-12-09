@@ -104,7 +104,7 @@ async function refreshTokenIfNeeded(session, sessionId, request) {
       tokenSet,
       user: {
         ...user,
-        refreshedRoles,
+        roles: refreshedRoles,
         permissions
       }
     })
