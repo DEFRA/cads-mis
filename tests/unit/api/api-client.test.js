@@ -34,6 +34,7 @@ describe('api-client', () => {
   beforeEach(() => {
     request = {
       state: {},
+      auth: { credentials: null },
       headers: {},
       info: { id: 'trace-123' }
     }
@@ -78,11 +79,10 @@ describe('api-client', () => {
     expect(res).toEqual({ ok: true })
   })
 
-  it('injects bearer token when session exists', async () => {
-    request.state.sid = { sessionId: 'abc' }
-    getSession.mockResolvedValue({
+  it('injects bearer token from request.auth.credentials', async () => {
+    request.auth.credentials = {
       tokenSet: { access_token: 'TOKEN123' }
-    })
+    }
 
     fetch.mockResolvedValue({
       ok: true,
@@ -94,6 +94,64 @@ describe('api-client', () => {
 
     const call = fetch.mock.calls[0][1]
     expect(call.headers.Authorization).toBe('Bearer TOKEN123')
+    expect(getSession).not.toHaveBeenCalled()
+  })
+
+  it('uses the refreshed token on credentials rather than re-reading the session store', async () => {
+    request.state.sid = { sessionId: 'abc' }
+    request.auth.credentials = {
+      tokenSet: { access_token: 'REFRESHED_TOKEN' }
+    }
+    getSession.mockResolvedValue({
+      tokenSet: { access_token: 'STALE_TOKEN' }
+    })
+
+    fetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ ok: true }),
+      headers: new Headers()
+    })
+
+    await api.get('/secure')
+
+    const call = fetch.mock.calls[0][1]
+    expect(call.headers.Authorization).toBe('Bearer REFRESHED_TOKEN')
+    expect(getSession).not.toHaveBeenCalled()
+  })
+
+  it('sends no Authorization header when credentials have been cleared, even if a sid cookie is present', async () => {
+    request.state.sid = { sessionId: 'abc' }
+    request.auth.credentials = null
+    getSession.mockResolvedValue({
+      tokenSet: { access_token: 'STALE_TOKEN' }
+    })
+
+    fetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ ok: true }),
+      headers: new Headers()
+    })
+
+    await api.get('/secure')
+
+    const call = fetch.mock.calls[0][1]
+    expect(call.headers).not.toHaveProperty('Authorization')
+    expect(getSession).not.toHaveBeenCalled()
+  })
+
+  it('sends no Authorization header when request.auth is absent', async () => {
+    delete request.auth
+
+    fetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ ok: true }),
+      headers: new Headers()
+    })
+
+    await api.get('/public')
+
+    const call = fetch.mock.calls[0][1]
+    expect(call.headers).not.toHaveProperty('Authorization')
   })
 
   it('POST sends JSON body', async () => {

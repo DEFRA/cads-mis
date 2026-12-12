@@ -1,4 +1,3 @@
-import { getSession } from '../../../auth/session-store.js'
 import { getConfig } from '../../../config/config.js'
 import { withTraceId } from '@defra/hapi-tracing'
 import { getTracingHeaderName } from '../helpers/request-tracing.js'
@@ -45,14 +44,7 @@ async function callApi(request, path, options, stream = false) {
   const config = getConfig()
   const url = new URL(path, config.get('cadsBackendUrl')).href
 
-  // Try to get session, but don't fail if missing
-  const sid = request.state.sid?.sessionId
-  let token = null
-
-  if (sid) {
-    const session = await getSession(sid)
-    token = session?.tokenSet?.access_token || null
-  }
+  const token = request.auth?.credentials?.tokenSet?.access_token ?? null
 
   const headers = withTraceId(getTracingHeaderName(), {
     ...options.headers,
