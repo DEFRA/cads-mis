@@ -14,6 +14,7 @@ import { statusCodes } from '../common/constants/status-codes.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const maxReportBytes = 20 * 1024 * 1024
 
 function getReportKey(request) {
   const { reportKey } = request.params
@@ -67,6 +68,76 @@ function statusView(h, reportKey, jobId, status, extra = {}) {
   )
 }
 
+async function reportUrl(request, reportKey, jobId, fileType) {
+  const result = await getReportJobDownload(request, reportKey, jobId, fileType)
+  const url = new URL(result.downloadUrl)
+  const expiresAt = new Date(result.expiresAt)
+  if (
+    (url.protocol !== 'https:' &&
+      !(url.protocol === 'http:' && url.hostname === 'cads-localstack')) ||
+    url.username ||
+    url.password ||
+    !Number.isFinite(expiresAt.getTime()) ||
+    expiresAt <= new Date()
+  ) {
+    throw new Error('Invalid report URL or expiry')
+  }
+  return url
+}
+
+async function fetchReport(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(30000),
+    redirect: 'error'
+  })
+  if (!response.ok || !response.body) {
+    throw new Error('Unable to fetch report data')
+  }
+
+  const chunks = []
+  let size = 0
+  for await (const chunk of response.body) {
+    size += chunk.length
+    if (size > maxReportBytes) {
+      throw new Error('Report data exceeds display limit')
+    }
+    chunks.push(chunk)
+  }
+  const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  if (
+    !Array.isArray(data) ||
+    data.some(
+      (row) =>
+        !row ||
+        typeof row !== 'object' ||
+        Array.isArray(row) ||
+        Object.values(row).some(
+          (value) => value !== null && typeof value === 'object'
+        )
+    )
+  ) {
+    throw new Error('Invalid report data')
+  }
+  return data
+}
+
+function tableData(data) {
+  const keys = [...new Set(data.flatMap((row) => Object.keys(row)))]
+  return {
+    head: keys.map((key) => ({
+      text: key
+        .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+        .replace(/[_-]+/g, ' ')
+        .replace(/^./, (letter) => letter.toUpperCase())
+    })),
+    rows: data.map((row) =>
+      keys.map((key) => ({
+        text: Object.hasOwn(row, key) ? String(row[key] ?? '') : ''
+      }))
+    )
+  }
+}
+
 export const startReportJobController = {
   handler: async (request, h) => {
     const reportKey = getReportKey(request)
@@ -90,11 +161,14 @@ export const startReportJobController = {
       )
     }
 
+    const selectedMonth = yearOnly ? 1 : Number(month)
+    const endYear = Number(year) + (yearOnly || selectedMonth === 12 ? 1 : 0)
+    const endMonth = yearOnly || selectedMonth === 12 ? 1 : selectedMonth + 1
     let result
     try {
       result = await createReportJob(request, reportKey, {
-        year: String(year),
-        ...(!yearOnly && { month: String(month).padStart(2, '0') }),
+        startDate: `${year}-${String(selectedMonth).padStart(2, '0')}-01`,
+        endDate: `${endYear}-${String(endMonth).padStart(2, '0')}-01`,
         reportType: 'xlsx'
       })
       if (!result?.jobId || !jobIdPattern.test(result.jobId)) {
@@ -113,9 +187,7 @@ export const startReportJobController = {
       )
     }
     return noStore(
-      h
-        .redirect(`${jobPath(reportKey, result.jobId)}?download=1`)
-        .code(statusCodes.seeOther)
+      h.redirect(jobPath(reportKey, result.jobId)).code(statusCodes.seeOther)
     )
   }
 }
@@ -147,27 +219,40 @@ export const reportJobPageController = {
     }
 
     try {
-      const result = await getReportJobDownload(request, reportKey, jobId)
-      const url = new URL(result.downloadUrl)
-      const expiresAt = new Date(result.expiresAt)
-      if (
-        (url.protocol !== 'https:' && url.hostname !== 'cads-localstack') ||
-        url.username ||
-        url.password ||
-        !Number.isFinite(expiresAt.getTime()) ||
-        expiresAt <= new Date()
-      ) {
-        throw new Error('Invalid report download URL or expiry')
-      }
-      return statusView(h, reportKey, jobId, status, {
-        downloadUrl: url.href,
-        autoDownload: request.query.download === '1'
-      })
-    } catch (error) {
-      request.log(
-        ['error', 'report-job-download'],
-        'Unable to retrieve a valid report download link'
+      const url = await reportUrl(request, reportKey, jobId, 'json')
+      const data = await fetchReport(url)
+      return noStore(
+        h.view('download/report-results', {
+          pageTitle: asyncReports[reportKey],
+          heading: asyncReports[reportKey],
+          reportPath: `/report/${reportKey}`,
+          downloadPath: `${jobPath(reportKey, jobId)}/download`,
+          ...tableData(data)
+        })
       )
+    } catch (error) {
+      request.log(['error', 'report-job-data'], 'Unable to display report data')
+      return statusView(h, reportKey, jobId, 'data-unavailable').code(
+        statusCodes.badGateway
+      )
+    }
+  }
+}
+
+export const reportJobDownloadController = {
+  handler: async (request, h) => {
+    const reportKey = getReportKey(request)
+    const { jobId } = request.params
+    validateJobId(jobId)
+    try {
+      const status = await readStatus(request)
+      if (status !== 'complete') {
+        return statusView(h, reportKey, jobId, status)
+      }
+      const url = await reportUrl(request, reportKey, jobId, 'xlsx')
+      return noStore(h.redirect(url.href))
+    } catch (error) {
+      request.log(['error', 'report-job-download'], 'Unable to download report')
       return statusView(h, reportKey, jobId, 'download-unavailable').code(
         statusCodes.badGateway
       )

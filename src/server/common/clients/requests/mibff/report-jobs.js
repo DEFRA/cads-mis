@@ -13,8 +13,9 @@ export function getReportJob(request, reportKey, jobId) {
   )
 }
 
-export function getReportJobDownload(request, reportKey, jobId) {
+export function getReportJobDownload(request, reportKey, jobId, fileType) {
+  const query = new URLSearchParams({ fileType })
   return createApiClient(request).get(
-    `/api/v1/bff/mi/reports/${reportKey}/job/${jobId}`
+    `/api/v1/bff/mi/reports/${reportKey}/job/${jobId}?${query}`
   )
 }

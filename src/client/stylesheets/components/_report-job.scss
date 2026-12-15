@@ -25,3 +25,34 @@
     animation: none;
   }
 }
+
+.app-report-table-scroll {
+  max-height: 70vh;
+  overflow: auto;
+  margin-bottom: 30px;
+  border: 1px solid #b1b4b6;
+
+  &:focus {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px #0b0c0c;
+  }
+}
+
+.app-report-table {
+  margin-bottom: 0;
+  white-space: nowrap;
+
+  th,
+  td {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: #ffffff;
+  }
+}

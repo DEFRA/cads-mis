@@ -1,0 +1,20 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% block content %}
+  {{ appHeading({ text: heading }) }}
+  {{ govukButton({ text: 'Download as Excel (xlsx)', href: downloadPath, classes: 'govuk-button--secondary' }) }}
+
+  {% if rows | length %}
+    <p class="govuk-body">{{ rows | length }} {% if rows | length == 1 %}row{% else %}rows{% endif %}</p>
+    <div class="app-report-table-scroll" role="region" aria-label="{{ heading }} results" tabindex="0">
+      {{ govukTable({ head: head, rows: rows, classes: 'app-report-table' }) }}
+    </div>
+  {% else %}
+    <p class="govuk-body">No data was found for the selected period.</p>
+  {% endif %}
+
+  <p class="govuk-body"><a class="govuk-link" href="{{ reportPath }}">Return to the report form</a></p>
+{% endblock %}
+

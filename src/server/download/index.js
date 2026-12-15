@@ -2,7 +2,8 @@ import { authRequired } from '../../auth/auth-required.js'
 import {
   startReportJobController,
   reportJobPageController,
-  reportJobStatusController
+  reportJobStatusController,
+  reportJobDownloadController
 } from './report-job-controller.js'
 
 export const download = {
@@ -36,6 +37,15 @@ export const download = {
             pre: [authRequired]
           },
           ...reportJobStatusController
+        },
+        {
+          method: 'GET',
+          path: '/report/{reportKey}/jobs/{jobId}/download',
+          options: {
+            auth: { strategy: 'session', mode: 'try' },
+            pre: [authRequired]
+          },
+          ...reportJobDownloadController
         }
       ])
     }
