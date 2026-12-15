@@ -287,10 +287,10 @@ describe.each(Object.keys(asyncReports))(
         'oversized Content-Length',
         () =>
           new Response('[]', {
-            headers: { 'content-length': String(20 * 1024 * 1024 + 1) }
+            headers: { 'content-length': String(80 * 1024 * 1024 + 1) }
           })
       ],
-      ['oversized body', () => new Response('x'.repeat(20 * 1024 * 1024 + 1))]
+      ['oversized body', () => new Response('x'.repeat(80 * 1024 * 1024 + 1))]
     ])('offers a download if report data has %s', async (_label, response) => {
       getReportJob.mockResolvedValue({
         jobId,
@@ -441,10 +441,15 @@ describe('report data failure diagnostics', () => {
       'oversized response',
       () =>
         fetch.mockResolvedValue(
-          new Response('[]', { headers: { 'content-length': '20971521' } })
+          new Response('[]', {
+            headers: { 'content-length': String(80 * 1024 * 1024 + 1) }
+          })
         ),
       'report-data-too-large',
-      { contentLength: 20971521, maxReportBytes: 20971520 }
+      {
+        contentLength: 80 * 1024 * 1024 + 1,
+        maxReportBytes: 80 * 1024 * 1024
+      }
     ],
     [
       'invalid JSON',

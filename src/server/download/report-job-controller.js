@@ -15,7 +15,7 @@ import { getConfig } from '../../config/config.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const maxReportBytes = 20971520 //20 * 1024 * 1024
+const maxReportBytes = 83886080 // 80 * 1024 * 1024
 const decemberMonth = 12
 const config = getConfig()
 const isAllowedDownloadProtocol = (url) =>
