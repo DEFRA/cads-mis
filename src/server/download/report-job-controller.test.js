@@ -280,6 +280,13 @@ describe.each(Object.keys(asyncReports))(
       ['invalid JSON', () => new Response('not json')],
       ['invalid shape', () => new Response('{"data":[]}')],
       ['HTTP error', () => new Response('', { status: 500 })],
+      [
+        'oversized Content-Length',
+        () =>
+          new Response('[]', {
+            headers: { 'content-length': String(20 * 1024 * 1024 + 1) }
+          })
+      ],
       ['oversized body', () => new Response('x'.repeat(20 * 1024 * 1024 + 1))]
     ])('offers a download if report data has %s', async (_label, response) => {
       getReportJob.mockResolvedValue({

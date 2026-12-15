@@ -94,25 +94,73 @@ async function reportUrl(request, reportKey, jobId, fileType) {
 
 const timeoutMilliseconds = 30000
 
+function reportDataError(code, details = {}) {
+  const error = new Error(code)
+  error.code = code
+  error.details = details
+  return error
+}
+
 async function fetchReport(url) {
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(timeoutMilliseconds),
-    redirect: 'error'
-  })
+  let response
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(timeoutMilliseconds),
+      redirect: 'error'
+    })
+  } catch (error) {
+    throw reportDataError(
+      error.name === 'TimeoutError' || error.name === 'AbortError'
+        ? 'report-fetch-timeout'
+        : 'report-fetch-failed',
+      { errorName: error.name }
+    )
+  }
+
   if (!response.ok || !response.body) {
-    throw new Error('Unable to fetch report data')
+    throw reportDataError('report-fetch-http-error', {
+      statusCode: response.status,
+      hasBody: Boolean(response.body)
+    })
+  }
+
+  const contentLength = Number(response.headers.get('content-length'))
+  if (Number.isSafeInteger(contentLength) && contentLength > maxReportBytes) {
+    throw reportDataError('report-data-too-large', {
+      contentLength,
+      maxReportBytes
+    })
   }
 
   const chunks = []
   let size = 0
-  for await (const chunk of response.body) {
-    size += chunk.length
-    if (size > maxReportBytes) {
-      throw new Error('Report data exceeds display limit')
+  try {
+    for await (const chunk of response.body) {
+      size += chunk.length
+      if (size > maxReportBytes) {
+        throw reportDataError('report-data-too-large', {
+          bytesReceived: size,
+          maxReportBytes
+        })
+      }
+      chunks.push(chunk)
     }
-    chunks.push(chunk)
+  } catch (error) {
+    if (error.code) {
+      throw error
+    }
+    throw reportDataError('report-response-read-failed', {
+      bytesReceived: size,
+      errorName: error.name
+    })
   }
-  const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+
+  let data
+  try {
+    data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  } catch {
+    throw reportDataError('report-json-invalid', { bytesReceived: size })
+  }
   if (
     !Array.isArray(data) ||
     data.some(
@@ -125,7 +173,7 @@ async function fetchReport(url) {
         )
     )
   ) {
-    throw new Error('Invalid report data')
+    throw reportDataError('report-json-invalid-shape', { bytesReceived: size })
   }
   return data
 }
@@ -247,7 +295,13 @@ export const reportJobPageController = {
         })
       )
     } catch (error) {
-      request.log(['error', 'report-job-data'], 'Unable to display report data')
+      request.log(['error', 'report-job-data'], {
+        message: 'Unable to display report data',
+        reportKey,
+        jobId,
+        reason: error.code ?? 'report-download-link-invalid',
+        ...(error.details ?? {})
+      })
       return statusView(h, reportKey, jobId, 'data-unavailable').code(
         statusCodes.badGateway
       )
