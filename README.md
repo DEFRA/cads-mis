@@ -155,6 +155,10 @@ REDIS_TLS=false
 
 # CADS CDS: Backend
 CADS_BACKEND_URL=http://localhost:5555
+
+# S3 pre-signed urls
+## Local only: lets the report download link be plain http (LocalStack).
+ALLOW_INSECURE_DOWNLOAD_URLS=true
 ```
 
 **Note.** The Redis password must be complex and a minimum of 32 chars.

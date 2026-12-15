@@ -11,9 +11,14 @@ import {
   reportPeriodOptions
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
+import { config } from '../../config/config.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const isAllowedDownloadProtocol = (url) =>
+  url.protocol === 'https:' ||
+  (url.protocol === 'http:' && config.get('allowInsecureDownloadUrls'))
 
 function getReportKey(request) {
   const { reportKey } = request.params
@@ -151,7 +156,7 @@ export const reportJobPageController = {
       const url = new URL(result.downloadUrl)
       const expiresAt = new Date(result.expiresAt)
       if (
-        (url.protocol !== 'https:' && url.hostname !== 'cads-localstack') ||
+        !isAllowedDownloadProtocol(url) ||
         url.username ||
         url.password ||
         !Number.isFinite(expiresAt.getTime()) ||
