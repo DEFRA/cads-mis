@@ -75,28 +75,46 @@ function statusView(h, reportKey, jobId, status, extra = {}) {
 }
 
 async function reportUrl(request, reportKey, jobId, fileType) {
-  const result = await getReportJobDownload(request, reportKey, jobId, fileType)
-  const url = new URL(result.downloadUrl)
-  const expiresAt = new Date(result.expiresAt)
-  if (
-    !isAllowedDownloadProtocol(url) ||
-    url.username ||
-    url.password ||
-    !Number.isFinite(expiresAt.getTime()) ||
-    expiresAt <= new Date()
-  ) {
-    throw new Error('Invalid report URL or expiry')
+  let result
+  try {
+    result = await getReportJobDownload(request, reportKey, jobId, fileType)
+  } catch (error) {
+    const statusCode = error?.output?.statusCode
+    throw reportDataError('report-link-request-failed', {
+      ...(Number.isInteger(statusCode) && { statusCode })
+    })
+  }
+  let url
+  try {
+    url = new URL(result?.downloadUrl)
+  } catch {
+    throw reportDataError('report-link-url-invalid')
+  }
+  if (!isAllowedDownloadProtocol(url) || url.username || url.password) {
+    throw reportDataError('report-link-url-disallowed')
+  }
+  const expiresAt = new Date(result?.expiresAt)
+  if (!Number.isFinite(expiresAt.getTime())) {
+    throw reportDataError('report-link-expiry-invalid')
+  }
+  if (expiresAt <= new Date()) {
+    throw reportDataError('report-link-expired')
   }
   return url
 }
 
 const timeoutMilliseconds = 30000
 
+class ReportDataError extends Error {
+  constructor(code, details = {}) {
+    super(code)
+    this.code = code
+    this.details = details
+  }
+}
+
 function reportDataError(code, details = {}) {
-  const error = new Error(code)
-  error.code = code
-  error.details = details
-  return error
+  return new ReportDataError(code, details)
 }
 
 async function fetchReport(url) {
@@ -111,7 +129,7 @@ async function fetchReport(url) {
       error.name === 'TimeoutError' || error.name === 'AbortError'
         ? 'report-fetch-timeout'
         : 'report-fetch-failed',
-      { errorName: error.name }
+      { errorName: safeErrorName(error) }
     )
   }
 
@@ -144,12 +162,12 @@ async function fetchReport(url) {
       chunks.push(chunk)
     }
   } catch (error) {
-    if (error.code) {
+    if (error instanceof ReportDataError) {
       throw error
     }
     throw reportDataError('report-response-read-failed', {
       bytesReceived: size,
-      errorName: error.name
+      errorName: safeErrorName(error)
     })
   }
 
@@ -174,6 +192,12 @@ async function fetchReport(url) {
     throw reportDataError('report-json-invalid-shape', { bytesReceived: size })
   }
   return data
+}
+
+function safeErrorName(error) {
+  return ['AbortError', 'TimeoutError', 'TypeError'].includes(error?.name)
+    ? error.name
+    : 'Error'
 }
 
 function tableData(data) {
@@ -293,15 +317,20 @@ export const reportJobPageController = {
         })
       )
     } catch (error) {
+      const reason =
+        error instanceof ReportDataError
+          ? error.code
+          : 'report-unexpected-error'
+      const details = error instanceof ReportDataError ? error.details : {}
       request.logger.error(
         {
           event: 'report-job-data',
           reportKey,
           jobId,
-          reason: error.code ?? 'report-download-link-invalid',
-          ...(error.details ?? {})
+          reason,
+          ...details
         },
-        'Unable to display report data'
+        `Unable to display report data: ${reason} ${JSON.stringify(details)}`
       )
       return statusView(h, reportKey, jobId, 'data-unavailable').code(
         statusCodes.badGateway

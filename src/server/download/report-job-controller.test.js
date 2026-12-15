@@ -7,6 +7,7 @@ import {
   getReportJobDownload
 } from '../common/clients/requests/mibff/report-jobs.js'
 import { getConfig } from '../../config/config.js'
+import { reportJobPageController } from './report-job-controller.js'
 
 vi.mock('../../auth/auth-required.js', () => ({
   authRequired: vi.fn((_request, h) => h.continue)
@@ -408,3 +409,86 @@ describe.each(Object.keys(asyncReports))(
     })
   }
 )
+
+describe('report data failure diagnostics', () => {
+  const reportKey = 'gb_cattle_deaths'
+  let request
+  let h
+
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.spyOn(globalThis, 'fetch')
+    request = {
+      params: { reportKey, jobId },
+      logger: { error: vi.fn() }
+    }
+    const response = {
+      header: vi.fn().mockReturnThis(),
+      code: vi.fn().mockReturnThis()
+    }
+    h = { view: vi.fn().mockReturnValue(response) }
+    getReportJob.mockResolvedValue({ jobId, status: 'complete', isReady: true })
+    getReportJobDownload.mockResolvedValue({
+      downloadUrl: 'https://example.com/report?signature=secret',
+      expiresAt: '2099-01-01'
+    })
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  test.each([
+    [
+      'oversized response',
+      () =>
+        fetch.mockResolvedValue(
+          new Response('[]', { headers: { 'content-length': '20971521' } })
+        ),
+      'report-data-too-large',
+      { contentLength: 20971521, maxReportBytes: 20971520 }
+    ],
+    [
+      'invalid JSON',
+      () => fetch.mockResolvedValue(new Response('secret content')),
+      'report-json-invalid',
+      { bytesReceived: 14 }
+    ],
+    [
+      'HTTP failure',
+      () => fetch.mockResolvedValue(new Response('', { status: 403 })),
+      'report-fetch-http-error',
+      { statusCode: 403, hasBody: true }
+    ],
+    [
+      'backend failure',
+      () =>
+        getReportJobDownload.mockRejectedValue({
+          output: { statusCode: 503 },
+          message: 'secret content'
+        }),
+      'report-link-request-failed',
+      { statusCode: 503 }
+    ],
+    [
+      'invalid URL',
+      () =>
+        getReportJobDownload.mockResolvedValue({
+          downloadUrl: 'not a URL secret content'
+        }),
+      'report-link-url-invalid',
+      {}
+    ]
+  ])(
+    'logs safe, visible details for %s',
+    async (_label, setup, reason, details) => {
+      setup()
+      await reportJobPageController.handler(request, h)
+      expect(request.logger.error).toHaveBeenCalledWith(
+        { event: 'report-job-data', reportKey, jobId, reason, ...details },
+        `Unable to display report data: ${reason} ${JSON.stringify(details)}`
+      )
+      expect(JSON.stringify(request.logger.error.mock.calls)).not.toContain(
+        'secret'
+      )
+    }
+  )
+})
