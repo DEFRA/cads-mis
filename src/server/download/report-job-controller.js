@@ -295,13 +295,16 @@ export const reportJobPageController = {
         })
       )
     } catch (error) {
-      request.log(['error', 'report-job-data'], {
-        message: 'Unable to display report data',
-        reportKey,
-        jobId,
-        reason: error.code ?? 'report-download-link-invalid',
-        ...(error.details ?? {})
-      })
+      request.logger.error(
+        {
+          event: 'report-job-data',
+          reportKey,
+          jobId,
+          reason: error.code ?? 'report-download-link-invalid',
+          ...(error.details ?? {})
+        },
+        'Unable to display report data'
+      )
       return statusView(h, reportKey, jobId, 'data-unavailable').code(
         statusCodes.badGateway
       )
