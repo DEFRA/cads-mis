@@ -11,11 +11,16 @@ import {
   reportPeriodOptions
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
+import { getConfig } from '../../config/config.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const maxReportBytes = 20971520 //20 * 1024 * 1024
 const decemberMonth = 12
+const config = getConfig()
+const isAllowedDownloadProtocol = (url) =>
+  url.protocol === 'https:' ||
+  (url.protocol === 'http:' && config.get('allowInsecureDownloadUrls'))
 
 function getReportKey(request) {
   const { reportKey } = request.params
@@ -69,19 +74,12 @@ function statusView(h, reportKey, jobId, status, extra = {}) {
   )
 }
 
-function validProtocol(url) {
-  return (
-    url.protocol === 'https:' ||
-    (url.protocol === 'http:' && url.hostname === 'cads-localstack')
-  )
-}
-
 async function reportUrl(request, reportKey, jobId, fileType) {
   const result = await getReportJobDownload(request, reportKey, jobId, fileType)
   const url = new URL(result.downloadUrl)
   const expiresAt = new Date(result.expiresAt)
   if (
-    !validProtocol(url) ||
+    !isAllowedDownloadProtocol(url) ||
     url.username ||
     url.password ||
     !Number.isFinite(expiresAt.getTime()) ||
@@ -325,7 +323,10 @@ export const reportJobDownloadController = {
       const url = await reportUrl(request, reportKey, jobId, 'xlsx')
       return noStore(h.redirect(url.href))
     } catch (error) {
-      request.log(['error', 'report-job-download'], 'Unable to download report')
+      request.log(
+        ['error', 'report-job-download'],
+        'Unable to retrieve a valid report download link'
+      )
       return statusView(h, reportKey, jobId, 'download-unavailable').code(
         statusCodes.badGateway
       )

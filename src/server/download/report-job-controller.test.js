@@ -6,6 +6,7 @@ import {
   getReportJob,
   getReportJobDownload
 } from '../common/clients/requests/mibff/report-jobs.js'
+import { getConfig } from '../../config/config.js'
 
 vi.mock('../../auth/auth-required.js', () => ({
   authRequired: vi.fn((_request, h) => h.continue)
@@ -34,6 +35,7 @@ describe.each(Object.keys(asyncReports))(
     beforeAll(async () => {
       server = await createServer()
       await server.initialize()
+      getConfig().set('allowInsecureDownloadUrls', true)
     })
 
     afterAll(async () => {

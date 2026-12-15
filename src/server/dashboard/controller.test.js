@@ -59,7 +59,9 @@ describe('#dashboardController', () => {
       const dom = new JSDOM(response.result)
       const { body } = dom.window.document
 
-      const link = body.querySelector('a.portal-card-link')
+      // # Revert once holding overview report not hard coded
+      // const link = body.querySelector('a.portal-card-link')
+      const link = body.querySelectorAll('a.portal-card-link')[1]
 
       expect(link).not.toBeNull()
       expect(link?.getAttribute('href')).toEqual(
