@@ -11,10 +11,12 @@ import {
   reportPeriodOptions
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
-import { config } from '../../config/config.js'
+import { getConfig } from '../../config/config.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const config = getConfig()
 
 const isAllowedDownloadProtocol = (url) =>
   url.protocol === 'https:' ||
