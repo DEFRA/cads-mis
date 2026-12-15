@@ -88,7 +88,7 @@ function buildSchema() {
     allowInsecureDownloadUrls: {
       doc: 'Allow plain http report download links (LocalStack only; never enable in production).',
       format: Boolean,
-      default: !isProduction,
+      default: false,
       env: 'ALLOW_INSECURE_DOWNLOAD_URLS'
     },
     httpProxy: {
