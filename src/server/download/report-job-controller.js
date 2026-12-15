@@ -14,7 +14,8 @@ import { statusCodes } from '../common/constants/status-codes.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const maxReportBytes = 20 * 1024 * 1024
+const maxReportBytes = 20971520 //20 * 1024 * 1024
+const decemberMonth = 12
 
 function getReportKey(request) {
   const { reportKey } = request.params
@@ -68,13 +69,19 @@ function statusView(h, reportKey, jobId, status, extra = {}) {
   )
 }
 
+function validProtocol(url) {
+  return (
+    url.protocol === 'https:' ||
+    (url.protocol === 'http:' && url.hostname === 'cads-localstack')
+  )
+}
+
 async function reportUrl(request, reportKey, jobId, fileType) {
   const result = await getReportJobDownload(request, reportKey, jobId, fileType)
   const url = new URL(result.downloadUrl)
   const expiresAt = new Date(result.expiresAt)
   if (
-    (url.protocol !== 'https:' &&
-      !(url.protocol === 'http:' && url.hostname === 'cads-localstack')) ||
+    !validProtocol(url) ||
     url.username ||
     url.password ||
     !Number.isFinite(expiresAt.getTime()) ||
@@ -85,9 +92,11 @@ async function reportUrl(request, reportKey, jobId, fileType) {
   return url
 }
 
+const timeoutMilliseconds = 30000
+
 async function fetchReport(url) {
   const response = await fetch(url, {
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(timeoutMilliseconds),
     redirect: 'error'
   })
   if (!response.ok || !response.body) {
@@ -138,6 +147,14 @@ function tableData(data) {
   }
 }
 
+function extractedDates(year, yearOnly, selectedMonth) {
+  const endYear =
+    Number(year) + (yearOnly || selectedMonth === decemberMonth ? 1 : 0)
+  const endMonth =
+    yearOnly || selectedMonth === decemberMonth ? 1 : selectedMonth + 1
+  return { endYear, endMonth }
+}
+
 export const startReportJobController = {
   handler: async (request, h) => {
     const reportKey = getReportKey(request)
@@ -162,8 +179,7 @@ export const startReportJobController = {
     }
 
     const selectedMonth = yearOnly ? 1 : Number(month)
-    const endYear = Number(year) + (yearOnly || selectedMonth === 12 ? 1 : 0)
-    const endMonth = yearOnly || selectedMonth === 12 ? 1 : selectedMonth + 1
+    const { endYear, endMonth } = extractedDates(year, yearOnly, selectedMonth)
     let result
     try {
       result = await createReportJob(request, reportKey, {
