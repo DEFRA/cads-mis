@@ -6,6 +6,7 @@ import { administration } from './administration/index.js'
 import { dashboard } from './dashboard/index.js'
 import { reports } from './report/index.js'
 import { download } from './download/index.js'
+import { holdingOverview } from './holding-overview/index.js'
 
 import { getStaticFilesToServe } from './common/helpers/serve-static-files.js'
 
@@ -24,7 +25,8 @@ export const router = {
         administration,
         dashboard,
         reports,
-        download
+        download,
+        holdingOverview
       ])
 
       // Static assets
