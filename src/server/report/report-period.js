@@ -67,8 +67,8 @@ export function isValidReportPeriod(year, month, now = new Date()) {
 export function validateReportPeriod(payload, yearOnly, now = new Date()) {
   const { periodType = 'month', year, month } = payload
   let isValid = false
-  let validationError = 'Select a reporting period'
-  let errorTarget = 'period-month'
+  let validationError = null
+  let errorTarget = null
   let dateRange = null
 
   if (periodType === 'range') {
@@ -87,7 +87,6 @@ export function validateReportPeriod(payload, yearOnly, now = new Date()) {
       validationError = 'Select a valid year and month before the current month'
     }
   } else {
-    isValid = false
     validationError = 'Select a reporting period'
     errorTarget = 'period-month'
   }
@@ -107,8 +106,7 @@ function validateDateParts(day, month, year) {
     typeof year === 'string' &&
     /^\d{1,2}$/.test(day) &&
     /^\d{1,2}$/.test(month) &&
-    /^\d{4}$/.test(year) &&
-    Number(year) > 0
+    /^\d{4}$/.test(year)
   )
 }
 

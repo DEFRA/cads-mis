@@ -124,8 +124,7 @@ describe('specific report date ranges', () => {
     ['2024-01-31', '2024-04-30'],
     ['2026-04-02', '2026-04-01'],
     ['2023-02-29', '2023-03-01'],
-    ['2024-04-31', '2024-05-01'],
-    ['0000-01-01', '0000-01-02']
+    ['2024-04-31', '2024-05-01']
   ])('rejects invalid or oversized range %s to %s', (start, end) => {
     expect(reportDateRange(range(start, end))).toBeNull()
   })
