@@ -1,6 +1,7 @@
 import {
   isValidReportPeriod,
   isValidReportYear,
+  reportDateRange,
   reportPeriodOptions
 } from './report-period.js'
 
@@ -42,5 +43,55 @@ describe('report periods', () => {
     expect(isValidReportYear('2027', april)).toBe(false)
     expect(isValidReportYear('2026x', april)).toBe(false)
     expect(isValidReportYear(undefined, april)).toBe(false)
+  })
+})
+
+describe('specific report date ranges', () => {
+  function range(start, end) {
+    const [startYear, startMonth, startDay] = start.split('-')
+    const [endYear, endMonth, endDay] = end.split('-')
+    return {
+      'startDate-day': startDay,
+      'startDate-month': startMonth,
+      'startDate-year': startYear,
+      'endDate-day': endDay,
+      'endDate-month': endMonth,
+      'endDate-year': endYear
+    }
+  }
+
+  test.each([
+    ['2026-01-01', '2026-03-31', '2026-04-01'],
+    ['2023-12-01', '2024-02-29', '2024-03-01'],
+    ['2024-01-31', '2024-04-29', '2024-04-30'],
+    ['2024-02-29', '2024-02-29', '2024-03-01'],
+    ['0001-01-01', '0001-01-01', '0001-01-02']
+  ])('converts %s to %s to an exclusive end', (start, end, exclusiveEnd) => {
+    expect(reportDateRange(range(start, end))).toEqual({
+      startDate: start,
+      endDate: exclusiveEnd
+    })
+  })
+
+  test.each([
+    ['2026-01-01', '2026-04-01'],
+    ['2024-01-31', '2024-04-30'],
+    ['2026-04-02', '2026-04-01'],
+    ['2023-02-29', '2023-03-01'],
+    ['2024-04-31', '2024-05-01'],
+    ['0000-01-01', '0000-01-02'],
+    ['9999-12-31', '9999-12-31']
+  ])('rejects invalid or oversized range %s to %s', (start, end) => {
+    expect(reportDateRange(range(start, end))).toBeNull()
+  })
+
+  test('rejects missing and malformed components', () => {
+    expect(reportDateRange({})).toBeNull()
+    expect(
+      reportDateRange({
+        ...range('2024-01-01', '2024-01-02'),
+        'startDate-day': ['1']
+      })
+    ).toBeNull()
   })
 })

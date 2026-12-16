@@ -112,6 +112,68 @@ describe.each(Object.keys(asyncReports))(
       )
     })
 
+    test('requests the selected inclusive date range using an exclusive end date', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `${reportPath}/jobs`,
+        payload: {
+          periodType: 'range',
+          year: 'invalid',
+          month: 'invalid',
+          'startDate-day': '1',
+          'startDate-month': '1',
+          'startDate-year': '2024',
+          'endDate-day': '31',
+          'endDate-month': '3',
+          'endDate-year': '2024'
+        }
+      })
+      expect(response.statusCode).toBe(303)
+      expect(createReportJob).toHaveBeenCalledWith(
+        expect.anything(),
+        reportKey,
+        {
+          startDate: '2024-01-01',
+          endDate: '2024-04-01',
+          reportType: 'xlsx'
+        }
+      )
+    })
+
+    test('retains the range and displays an accessible error when it exceeds three months', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `${reportPath}/jobs`,
+        payload: {
+          periodType: 'range',
+          'startDate-day': '1',
+          'startDate-month': '1',
+          'startDate-year': '2024',
+          'endDate-day': '1',
+          'endDate-month': '4',
+          'endDate-year': '2024'
+        }
+      })
+      expect(response.statusCode).toBe(400)
+      expect(response.payload).toContain('no more than 3 months')
+      expect(response.payload).toContain('href="#startDate-day"')
+      expect(response.payload).toContain('id="startDate-error"')
+      expect(response.payload).toMatch(/id="period-range"[^>]*checked/)
+      expect(response.payload).toMatch(/id="startDate-day"[^>]*value="1"/)
+      expect(createReportJob).not.toHaveBeenCalled()
+    })
+
+    test('rejects unknown period types instead of creating a job', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `${reportPath}/jobs`,
+        payload: { periodType: 'other', year: '2020', month: '3' }
+      })
+      expect(response.statusCode).toBe(400)
+      expect(response.payload).toContain('Select a reporting period')
+      expect(createReportJob).not.toHaveBeenCalled()
+    })
+
     test('does not automatically retry a job creation whose result is unknown', async () => {
       createReportJob.mockRejectedValue(new Error('Connection lost'))
       const response = await server.inject({

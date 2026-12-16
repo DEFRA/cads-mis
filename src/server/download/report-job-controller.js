@@ -8,6 +8,7 @@ import {
 import {
   isValidReportPeriod,
   isValidReportYear,
+  reportDateRange,
   reportPeriodOptions
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
@@ -229,32 +230,63 @@ export const startReportJobController = {
   handler: async (request, h) => {
     const reportKey = getReportKey(request)
     const reportPath = `/report/${reportKey}`
-    const { year, month } = request.payload ?? {}
+    const payload = request.payload ?? {}
+    const { year, month, periodType = 'month' } = payload
     const yearOnly = reportKey === 'gb_cattle_deaths'
-    if (
-      yearOnly ? !isValidReportYear(year) : !isValidReportPeriod(year, month)
-    ) {
+    const dateRange = periodType === 'range' ? reportDateRange(payload) : null
+    const validSelection =
+      periodType === 'range'
+        ? Boolean(dateRange)
+        : periodType === 'month' &&
+          (yearOnly
+            ? isValidReportYear(year)
+            : isValidReportPeriod(year, month))
+    if (!validSelection) {
+      const periodError =
+        periodType === 'range'
+          ? 'Enter valid dates in order with a date range of no more than 3 months'
+          : periodType !== 'month'
+            ? 'Select a reporting period'
+            : yearOnly
+              ? 'Select a valid year'
+              : 'Select a valid year and month before the current month'
       return noStore(
         h
           .view(`report/views/${reportKey}`, {
             pageTitle: `Error: ${asyncReports[reportKey]}`,
             reportKey,
             periodOptions: reportPeriodOptions(year, month),
-            periodError: yearOnly
-              ? 'Select a valid year'
-              : 'Select a valid year and month before the current month'
+            periodType,
+            periodValues: payload,
+            periodError,
+            periodErrorTarget:
+              periodType === 'range'
+                ? 'startDate-day'
+                : periodType === 'month'
+                  ? 'year'
+                  : 'period-month'
           })
           .code(statusCodes.badRequest)
       )
     }
 
-    const selectedMonth = yearOnly ? 1 : Number(month)
-    const { endYear, endMonth } = extractedDates(year, yearOnly, selectedMonth)
+    let dates = dateRange
+    if (periodType === 'month') {
+      const selectedMonth = yearOnly ? 1 : Number(month)
+      const { endYear, endMonth } = extractedDates(
+        year,
+        yearOnly,
+        selectedMonth
+      )
+      dates = {
+        startDate: `${year}-${String(selectedMonth).padStart(2, '0')}-01`,
+        endDate: `${endYear}-${String(endMonth).padStart(2, '0')}-01`
+      }
+    }
     let result
     try {
       result = await createReportJob(request, reportKey, {
-        startDate: `${year}-${String(selectedMonth).padStart(2, '0')}-01`,
-        endDate: `${endYear}-${String(endMonth).padStart(2, '0')}-01`,
+        ...dates,
         reportType: 'xlsx'
       })
       if (!result?.jobId || !jobIdPattern.test(result.jobId)) {

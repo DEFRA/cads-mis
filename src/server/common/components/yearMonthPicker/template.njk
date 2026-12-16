@@ -1,13 +1,17 @@
 {% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 
-<div class="year-month-picker" data-module="year-month-picker" data-start-year="{{ params.startYear }}">
+{% set values = params.values or {} %}
+{% set selectedPeriod = params.periodType or 'month' %}
+{% set monthFields %}
   {{ govukSelect({
       id: "year",
       name: "year",
       label: {
         text: "Year"
       },
-      errorMessage: params.errorMessage,
+      errorMessage: params.errorMessage if selectedPeriod == 'month' else null,
       items: params.years or []
     })
   }}
@@ -23,4 +27,43 @@
     })
     }}
   {% endif %}
+{% endset %}
+
+{% set rangeFields %}
+  {{ govukDateInput({
+    id: 'startDate',
+    namePrefix: 'startDate',
+    fieldset: { legend: { text: 'From date', classes: 'govuk-fieldset__legend--s' } },
+    hint: { text: 'For example, 1 4 2026' },
+    errorMessage: params.errorMessage if selectedPeriod == 'range' else null,
+    items: [
+      { name: 'day', value: values['startDate-day'], classes: 'govuk-input--width-2' },
+      { name: 'month', value: values['startDate-month'], classes: 'govuk-input--width-2' },
+      { name: 'year', value: values['startDate-year'], classes: 'govuk-input--width-4' }
+    ]
+  }) }}
+  {{ govukDateInput({
+    id: 'endDate',
+    namePrefix: 'endDate',
+    fieldset: { legend: { text: 'To date', classes: 'govuk-fieldset__legend--s' } },
+    hint: { text: 'The to date is included in the report.' },
+    items: [
+      { name: 'day', value: values['endDate-day'], classes: 'govuk-input--width-2' },
+      { name: 'month', value: values['endDate-month'], classes: 'govuk-input--width-2' },
+      { name: 'year', value: values['endDate-year'], classes: 'govuk-input--width-4' }
+    ]
+  }) }}
+  <p class="govuk-hint">Date range must not be more than 3 months.</p>
+{% endset %}
+
+<div class="year-month-picker" data-module="year-month-picker" data-start-year="{{ params.startYear }}">
+  {{ govukRadios({
+    name: 'periodType',
+    fieldset: { legend: { text: 'Choose reporting period', classes: 'govuk-fieldset__legend--m' } },
+    errorMessage: params.errorMessage if selectedPeriod != 'month' and selectedPeriod != 'range' else null,
+    items: [
+      { id: 'period-month', value: 'month', text: 'Year' if params.yearOnly else 'Month', checked: selectedPeriod != 'range', conditional: { html: monthFields } },
+      { id: 'period-range', value: 'range', text: 'Date range', checked: selectedPeriod == 'range', conditional: { html: rangeFields } }
+    ]
+  }) }}
 </div>
