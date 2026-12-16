@@ -96,23 +96,23 @@ export function validateReportPeriod(payload, yearOnly, now = new Date()) {
   }
 }
 
+function validateDateParts(day, month, year) {
+  return (
+    typeof day === 'string' &&
+    typeof month === 'string' &&
+    typeof year === 'string' &&
+    /^\d{1,2}$/.test(day) &&
+    /^\d{1,2}$/.test(month) &&
+    /^\d{4}$/.test(year) &&
+    Number(year) > 0
+  )
+}
+
 function parseDate(payload, prefix) {
   const day = payload[`${prefix}-day`]
   const month = payload[`${prefix}-month`]
   const year = payload[`${prefix}-year`]
-  if (
-    typeof day !== 'string' ||
-    typeof month !== 'string' ||
-    typeof year !== 'string'
-  ) {
-    return null
-  }
-  if (
-    !/^\d{1,2}$/.test(day) ||
-    !/^\d{1,2}$/.test(month) ||
-    !/^\d{4}$/.test(year) ||
-    Number(year) < 1
-  ) {
+  if (!validateDateParts(day, month, year)) {
     return null
   }
   const date = new Date(0)
