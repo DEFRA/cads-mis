@@ -86,6 +86,10 @@ export function validateReportPeriod(payload, yearOnly, now = new Date()) {
       isValid = isValidReportPeriod(year, month, now)
       validationError = 'Select a valid year and month before the current month'
     }
+  } else {
+    isValid = false
+    validationError = 'Select a reporting period'
+    errorTarget = 'period-month'
   }
 
   return {
