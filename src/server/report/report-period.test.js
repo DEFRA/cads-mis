@@ -2,10 +2,56 @@ import {
   isValidReportPeriod,
   isValidReportYear,
   reportDateRange,
-  reportPeriodOptions
+  reportPeriodOptions,
+  validateReportPeriod
 } from './report-period.js'
 
 describe('report periods', () => {
+  test.each([
+    [{ year: '2020' }, true, true, null, 'year'],
+    [{ year: 'invalid' }, true, false, 'Select a valid year', 'year'],
+    [
+      { periodType: 'month', year: '2020', month: '3' },
+      false,
+      true,
+      null,
+      'year'
+    ],
+    [
+      { year: '2026', month: '4' },
+      false,
+      false,
+      'Select a valid year and month before the current month',
+      'year'
+    ],
+    [
+      { periodType: 'range' },
+      false,
+      false,
+      'Enter valid dates in order with a date range of no more than 3 months',
+      'startDate-day'
+    ],
+    [
+      { periodType: 'unknown' },
+      false,
+      false,
+      'Select a reporting period',
+      'period-month'
+    ]
+  ])(
+    'validates selection %o with yearOnly=%s',
+    (payload, yearOnly, isValid, validationError, errorTarget) => {
+      expect(
+        validateReportPeriod(payload, yearOnly, new Date(2026, 3, 15))
+      ).toEqual({
+        isValid,
+        validationError,
+        errorTarget,
+        dateRange: null
+      })
+    }
+  )
+
   test('limits January to the end of the previous year', () => {
     const now = new Date(2026, 0, 15)
     const options = reportPeriodOptions(undefined, undefined, now)
@@ -93,5 +139,19 @@ describe('specific report date ranges', () => {
         'startDate-day': ['1']
       })
     ).toBeNull()
+  })
+
+  test('returns the parsed range with no validation error', () => {
+    expect(
+      validateReportPeriod(
+        { periodType: 'range', ...range('2024-01-01', '2024-03-31') },
+        true
+      )
+    ).toEqual({
+      isValid: true,
+      validationError: null,
+      errorTarget: 'startDate-day',
+      dateRange: { startDate: '2024-01-01', endDate: '2024-04-01' }
+    })
   })
 })

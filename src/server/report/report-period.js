@@ -64,6 +64,38 @@ export function isValidReportPeriod(year, month, now = new Date()) {
   )
 }
 
+export function validateReportPeriod(payload, yearOnly, now = new Date()) {
+  const { periodType = 'month', year, month } = payload
+  let isValid = false
+  let validationError = 'Select a reporting period'
+  let errorTarget = 'period-month'
+  let dateRange = null
+
+  if (periodType === 'range') {
+    dateRange = reportDateRange(payload)
+    isValid = Boolean(dateRange)
+    validationError =
+      'Enter valid dates in order with a date range of no more than 3 months'
+    errorTarget = 'startDate-day'
+  } else if (periodType === 'month') {
+    errorTarget = 'year'
+    if (yearOnly) {
+      isValid = isValidReportYear(year, now)
+      validationError = 'Select a valid year'
+    } else {
+      isValid = isValidReportPeriod(year, month, now)
+      validationError = 'Select a valid year and month before the current month'
+    }
+  }
+
+  return {
+    isValid,
+    validationError: isValid ? null : validationError,
+    errorTarget,
+    dateRange
+  }
+}
+
 function parseDate(payload, prefix) {
   const day = payload[`${prefix}-day`]
   const month = payload[`${prefix}-month`]
@@ -71,7 +103,11 @@ function parseDate(payload, prefix) {
   if (
     typeof day !== 'string' ||
     typeof month !== 'string' ||
-    typeof year !== 'string' ||
+    typeof year !== 'string'
+  ) {
+    return null
+  }
+  if (
     !/^\d{1,2}$/.test(day) ||
     !/^\d{1,2}$/.test(month) ||
     !/^\d{4}$/.test(year) ||

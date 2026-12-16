@@ -6,9 +6,7 @@ import {
   getReportJobDownload
 } from '../common/clients/requests/mibff/report-jobs.js'
 import {
-  isValidReportPeriod,
-  isValidReportYear,
-  reportDateRange,
+  validateReportPeriod,
   reportPeriodOptions
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
@@ -233,23 +231,9 @@ export const startReportJobController = {
     const payload = request.payload ?? {}
     const { year, month, periodType = 'month' } = payload
     const yearOnly = reportKey === 'gb_cattle_deaths'
-    const dateRange = periodType === 'range' ? reportDateRange(payload) : null
-    const validSelection =
-      periodType === 'range'
-        ? Boolean(dateRange)
-        : periodType === 'month' &&
-          (yearOnly
-            ? isValidReportYear(year)
-            : isValidReportPeriod(year, month))
-    if (!validSelection) {
-      const periodError =
-        periodType === 'range'
-          ? 'Enter valid dates in order with a date range of no more than 3 months'
-          : periodType !== 'month'
-            ? 'Select a reporting period'
-            : yearOnly
-              ? 'Select a valid year'
-              : 'Select a valid year and month before the current month'
+    const { isValid, validationError, errorTarget, dateRange } =
+      validateReportPeriod(payload, yearOnly)
+    if (!isValid) {
       return noStore(
         h
           .view(`report/views/${reportKey}`, {
@@ -258,13 +242,8 @@ export const startReportJobController = {
             periodOptions: reportPeriodOptions(year, month),
             periodType,
             periodValues: payload,
-            periodError,
-            periodErrorTarget:
-              periodType === 'range'
-                ? 'startDate-day'
-                : periodType === 'month'
-                  ? 'year'
-                  : 'period-month'
+            periodError: validationError,
+            periodErrorTarget: errorTarget
           })
           .code(statusCodes.badRequest)
       )
