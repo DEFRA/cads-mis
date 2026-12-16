@@ -132,14 +132,7 @@ function parseDate(payload, prefix) {
 export function reportDateRange(payload) {
   const start = parseDate(payload, 'startDate')
   const end = parseDate(payload, 'endDate')
-  if (
-    !start ||
-    !end ||
-    end < start ||
-    (end.getUTCFullYear() === 9999 &&
-      end.getUTCMonth() === 11 &&
-      end.getUTCDate() === 31)
-  ) {
+  if (!start || !end || end < start) {
     return null
   }
 
