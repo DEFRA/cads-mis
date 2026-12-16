@@ -31,7 +31,7 @@ const mockRefresh = vi.fn()
 const mockOidcClient = { refresh: mockRefresh }
 
 vi.mock('../../../src/auth/oidc-client.js', () => ({
-  getOidcClient: vi.fn(() => mockOidcClient)
+  getOidcClient: vi.fn(async () => mockOidcClient)
 }))
 
 // Mock roles + permissions
@@ -149,7 +149,9 @@ describe('sessionMiddleware', () => {
 
     const result = await sessionMiddleware(request, h)
 
+    expect(request.logger.error).not.toHaveBeenCalled()
     expect(mockRefresh).toHaveBeenCalledWith('rtoken1')
+    expect(mockDropSession).not.toHaveBeenCalled()
     expect(mockSetSession).toHaveBeenCalled()
     expect(request.auth.credentials.user.permissions).toEqual([])
     expect(result).toBe('continue')
