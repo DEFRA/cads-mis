@@ -92,7 +92,15 @@ describe.each(Object.keys(asyncReports))(
         payload: yearOnly ? 'year=2020' : 'year=2020&month=3'
       })
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(jobPath)
+      const location = new URL(response.headers.location, 'http://localhost')
+      expect(location.pathname).toBe(jobPath)
+      expect(location.searchParams.get('startDate')).toBe(
+        yearOnly ? '2020-01-01' : '2020-03-01'
+      )
+      expect(location.searchParams.get('endDate')).toBe(
+        yearOnly ? '2021-01-01' : '2020-04-01'
+      )
+      expect(location.searchParams.get('periodSig')).toBeTruthy()
       expect(response.headers['cache-control']).toContain('no-store')
       expect(createReportJob).toHaveBeenCalledOnce()
       expect(createReportJob).toHaveBeenCalledWith(
@@ -110,6 +118,29 @@ describe.each(Object.keys(asyncReports))(
               reportType: 'xlsx'
             }
       )
+
+      const pending = await server.inject(response.headers.location)
+      expect(pending.payload).toContain('name="periodSig"')
+      expect(pending.payload).toContain('data-ready-url=')
+      expect(pending.payload).toContain('startDate=')
+      getReportJob.mockResolvedValue({
+        jobId,
+        status: 'complete',
+        isReady: true
+      })
+      const results = await server.inject(response.headers.location)
+      expect(results.statusCode).toBe(200)
+      expect(results.payload).toContain(
+        yearOnly
+          ? '1 January 2020 to 31 December 2020'
+          : '1 March 2020 to 31 March 2020'
+      )
+      expect(results.payload).toContain('app-report-results-container')
+      location.searchParams.set('startDate', '2019-01-01')
+      fetch.mockResolvedValue(new Response('[{"deathYear":2020}]'))
+      const tampered = await server.inject(location.pathname + location.search)
+      expect(tampered.payload).toContain('Reporting period unavailable')
+      expect(tampered.payload).not.toContain('1 January 2019')
     })
 
     test('requests the selected inclusive date range using an exclusive end date', async () => {
@@ -138,6 +169,13 @@ describe.each(Object.keys(asyncReports))(
           reportType: 'xlsx'
         }
       )
+      getReportJob.mockResolvedValue({
+        jobId,
+        status: 'complete',
+        isReady: true
+      })
+      const results = await server.inject(response.headers.location)
+      expect(results.payload).toContain('1 January 2024 to 31 March 2024')
     })
 
     test('retains the range and displays an accessible error when it exceeds three months', async () => {

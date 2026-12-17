@@ -5,10 +5,15 @@
   {% if status == 'pending' or status == 'processing' %}
     {{ appHeading({ text: 'Your report is being prepared' }) }}
     <p class="govuk-body">This may take several minutes. You can stay on this page or return to it later.</p>
-    <div data-module="report-job-status" data-status-url="{{ jobPath }}/status" data-ready-url="{{ jobPath }}">
+    <div data-module="report-job-status" data-status-url="{{ jobPath }}/status" data-ready-url="{{ jobPageUrl }}">
       <span class="app-report-job-spinner" data-status-spinner aria-hidden="true" hidden></span>
       <p class="govuk-body" role="status" aria-live="polite" data-status-message>Check the status to see when your report is ready.</p>
       <form method="get" action="{{ jobPath }}">
+        {% if period %}
+          <input type="hidden" name="startDate" value="{{ period.startDate }}">
+          <input type="hidden" name="endDate" value="{{ period.endDate }}">
+          <input type="hidden" name="periodSig" value="{{ period.periodSig }}">
+        {% endif %}
         {{ govukButton({ text: 'Check status', classes: 'govuk-button--secondary' }) }}
       </form>
     </div>
@@ -24,12 +29,17 @@
   {% elif status == 'data-unavailable' %}
     {{ appHeading({ text: 'There is a problem displaying your report' }) }}
     <p class="govuk-body">The report may be too large to display, or there may be a temporary problem. Try again or download the report as an Excel file.</p>
-    {{ govukButton({ text: 'Try again', href: jobPath }) }}
-    <p class="govuk-body"><a class="govuk-link" href="{{ jobPath }}/download">Download the report as Excel (xlsx)</a></p>
+    {{ govukButton({ text: 'Try again', href: jobPageUrl }) }}
+    <p class="govuk-body"><a class="govuk-link" href="{{ jobPath }}/download{% if period %}?startDate={{ period.startDate }}&amp;endDate={{ period.endDate }}&amp;periodSig={{ period.periodSig }}{% endif %}">Download the report as Excel (xlsx)</a></p>
   {% else %}
     {{ appHeading({ text: 'There is a problem checking your report' }) }}
     <p class="govuk-body">We could not {% if status == 'download-unavailable' %}get a download link{% else %}check the report status{% endif %}. Try checking again.</p>
     <form method="get" action="{{ jobPath }}">
+      {% if period %}
+        <input type="hidden" name="startDate" value="{{ period.startDate }}">
+        <input type="hidden" name="endDate" value="{{ period.endDate }}">
+        <input type="hidden" name="periodSig" value="{{ period.periodSig }}">
+      {% endif %}
       {{ govukButton({ text: 'Check status' }) }}
     </form>
   {% endif %}

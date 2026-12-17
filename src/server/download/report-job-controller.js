@@ -11,6 +11,7 @@ import {
 } from '../report/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { getConfig } from '../../config/config.js'
+import { createJobPeriod, readJobPeriod } from './report-job-period.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -61,14 +62,24 @@ function noStore(response) {
     .header('Referrer-Policy', 'no-referrer')
 }
 
-function statusView(h, reportKey, jobId, status, extra = {}) {
+function periodQuery(period) {
+  if (!period) {
+    return ''
+  }
+  const { startDate, endDate, periodSig } = period
+  return `?${new URLSearchParams({ startDate, endDate, periodSig })}`
+}
+
+function statusView(h, reportKey, jobId, status, period) {
+  const path = jobPath(reportKey, jobId)
   return noStore(
     h.view('download/report-job', {
       pageTitle: 'Report status',
       reportPath: `/report/${reportKey}`,
-      jobPath: jobPath(reportKey, jobId),
-      status,
-      ...extra
+      jobPath: path,
+      jobPageUrl: `${path}${periodQuery(period)}`,
+      period,
+      status
     })
   )
 }
@@ -284,7 +295,11 @@ export const startReportJobController = {
       )
     }
     return noStore(
-      h.redirect(jobPath(reportKey, result.jobId)).code(statusCodes.seeOther)
+      h
+        .redirect(
+          `${jobPath(reportKey, result.jobId)}${periodQuery(createJobPeriod(reportKey, result.jobId, dates))}`
+        )
+        .code(statusCodes.seeOther)
     )
   }
 }
@@ -301,18 +316,19 @@ export const reportJobPageController = {
     const reportKey = getReportKey(request)
     const { jobId } = request.params
     validateJobId(jobId)
+    const period = readJobPeriod(reportKey, jobId, request.query)
     let status
     try {
       status = await readStatus(request)
     } catch (error) {
       request.log(['error', 'report-job-status'], error)
-      return statusView(h, reportKey, jobId, 'unavailable').code(
+      return statusView(h, reportKey, jobId, 'unavailable', period).code(
         statusCodes.badGateway
       )
     }
 
     if (status !== 'complete') {
-      return statusView(h, reportKey, jobId, status)
+      return statusView(h, reportKey, jobId, status, period)
     }
 
     try {
@@ -322,8 +338,9 @@ export const reportJobPageController = {
         h.view('download/report-results', {
           pageTitle: asyncReports[reportKey],
           heading: asyncReports[reportKey],
+          periodHeading: period?.heading,
           reportPath: `/report/${reportKey}`,
-          downloadPath: `${jobPath(reportKey, jobId)}/download`,
+          downloadPath: `${jobPath(reportKey, jobId)}/download${periodQuery(period)}`,
           ...tableData(data)
         })
       )
@@ -343,7 +360,7 @@ export const reportJobPageController = {
         },
         `Unable to display report data: ${reason} ${JSON.stringify(details)}`
       )
-      return statusView(h, reportKey, jobId, 'data-unavailable').code(
+      return statusView(h, reportKey, jobId, 'data-unavailable', period).code(
         statusCodes.badGateway
       )
     }
@@ -355,10 +372,11 @@ export const reportJobDownloadController = {
     const reportKey = getReportKey(request)
     const { jobId } = request.params
     validateJobId(jobId)
+    const period = readJobPeriod(reportKey, jobId, request.query)
     try {
       const status = await readStatus(request)
       if (status !== 'complete') {
-        return statusView(h, reportKey, jobId, status)
+        return statusView(h, reportKey, jobId, status, period)
       }
       const url = await reportUrl(request, reportKey, jobId, 'xlsx')
       return noStore(h.redirect(url.href))
@@ -367,9 +385,13 @@ export const reportJobDownloadController = {
         ['error', 'report-job-download'],
         'Unable to retrieve a valid report download link'
       )
-      return statusView(h, reportKey, jobId, 'download-unavailable').code(
-        statusCodes.badGateway
-      )
+      return statusView(
+        h,
+        reportKey,
+        jobId,
+        'download-unavailable',
+        period
+      ).code(statusCodes.badGateway)
     }
   }
 }

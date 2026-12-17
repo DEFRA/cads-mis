@@ -26,9 +26,13 @@
   }
 }
 
+.app-report-results-container {
+  max-width: none;
+}
+
 .app-report-table-scroll {
   max-height: 70vh;
-  overflow: auto;
+  overflow-y: auto;
   margin-bottom: 30px;
   border: 1px solid #b1b4b6;
 
@@ -40,13 +44,15 @@
 }
 
 .app-report-table {
+  width: 100%;
   margin-bottom: 0;
-  white-space: nowrap;
+  table-layout: fixed;
 
   th,
   td {
     padding-right: 15px;
     padding-left: 15px;
+    overflow-wrap: anywhere;
   }
 
   thead th {
