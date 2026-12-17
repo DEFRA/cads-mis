@@ -1,36 +1,32 @@
 import { createJobPeriod, readJobPeriod } from './report-job-period.js'
 
-const reportKey = 'gb_cattle_deaths'
-const jobId = '692e1109-5ef5-4cc0-8dd2-3b372693cf73'
-
-test('formats signed backend-exclusive dates as an inclusive range', () => {
-  const period = createJobPeriod(reportKey, jobId, {
+test('formats backend-exclusive dates as an inclusive range', () => {
+  const period = createJobPeriod({
     startDate: '2024-02-01',
     endDate: '2024-03-01'
   })
-  expect(readJobPeriod(reportKey, jobId, period)).toEqual({
+  expect(readJobPeriod(period)).toEqual({
     ...period,
     heading: '1 February 2024 to 29 February 2024'
   })
-  expect(readJobPeriod('gb_cattle_imports', jobId, period)).toBeNull()
-  expect(readJobPeriod(reportKey, 'different-job', period)).toBeNull()
-  expect(
-    readJobPeriod(reportKey, jobId, { ...period, endDate: '2024-04-01' })
-  ).toBeNull()
+  expect(readJobPeriod({ ...period, endDate: '2024-04-01' })).toEqual({
+    startDate: '2024-02-01',
+    endDate: '2024-04-01',
+    heading: '1 February 2024 to 31 March 2024'
+  })
 })
 
 test('ignores missing, malformed and reversed period details', () => {
-  expect(readJobPeriod(reportKey, jobId, undefined)).toBeNull()
+  expect(readJobPeriod(undefined)).toBeNull()
   expect(
-    readJobPeriod(reportKey, jobId, {
+    readJobPeriod({
       startDate: '<script>',
-      endDate: '2024-01-01',
-      periodSig: 'x'
+      endDate: '2024-01-01'
     })
   ).toBeNull()
-  const reversed = createJobPeriod(reportKey, jobId, {
+  const reversed = createJobPeriod({
     startDate: '2024-02-01',
     endDate: '2024-01-01'
   })
-  expect(readJobPeriod(reportKey, jobId, reversed)).toBeNull()
+  expect(readJobPeriod(reversed)).toBeNull()
 })

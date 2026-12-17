@@ -66,8 +66,8 @@ function periodQuery(period) {
   if (!period) {
     return ''
   }
-  const { startDate, endDate, periodSig } = period
-  return `?${new URLSearchParams({ startDate, endDate, periodSig })}`
+  const { startDate, endDate } = period
+  return `?${new URLSearchParams({ startDate, endDate })}`
 }
 
 function statusView(h, reportKey, jobId, status, period) {
@@ -297,7 +297,7 @@ export const startReportJobController = {
     return noStore(
       h
         .redirect(
-          `${jobPath(reportKey, result.jobId)}${periodQuery(createJobPeriod(reportKey, result.jobId, dates))}`
+          `${jobPath(reportKey, result.jobId)}${periodQuery(createJobPeriod(dates))}`
         )
         .code(statusCodes.seeOther)
     )
@@ -316,7 +316,7 @@ export const reportJobPageController = {
     const reportKey = getReportKey(request)
     const { jobId } = request.params
     validateJobId(jobId)
-    const period = readJobPeriod(reportKey, jobId, request.query)
+    const period = readJobPeriod(request.query)
     let status
     try {
       status = await readStatus(request)
@@ -372,7 +372,7 @@ export const reportJobDownloadController = {
     const reportKey = getReportKey(request)
     const { jobId } = request.params
     validateJobId(jobId)
-    const period = readJobPeriod(reportKey, jobId, request.query)
+    const period = readJobPeriod(request.query)
     try {
       const status = await readStatus(request)
       if (status !== 'complete') {

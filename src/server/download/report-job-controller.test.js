@@ -100,7 +100,7 @@ describe.each(Object.keys(asyncReports))(
       expect(location.searchParams.get('endDate')).toBe(
         yearOnly ? '2021-01-01' : '2020-04-01'
       )
-      expect(location.searchParams.get('periodSig')).toBeTruthy()
+      expect(location.searchParams.has('periodSig')).toBe(false)
       expect(response.headers['cache-control']).toContain('no-store')
       expect(createReportJob).toHaveBeenCalledOnce()
       expect(createReportJob).toHaveBeenCalledWith(
@@ -120,7 +120,7 @@ describe.each(Object.keys(asyncReports))(
       )
 
       const pending = await server.inject(response.headers.location)
-      expect(pending.payload).toContain('name="periodSig"')
+      expect(pending.payload).toContain('name="startDate"')
       expect(pending.payload).toContain('data-ready-url=')
       expect(pending.payload).toContain('startDate=')
       getReportJob.mockResolvedValue({
@@ -139,8 +139,11 @@ describe.each(Object.keys(asyncReports))(
       location.searchParams.set('startDate', '2019-01-01')
       fetch.mockResolvedValue(new Response('[{"deathYear":2020}]'))
       const tampered = await server.inject(location.pathname + location.search)
-      expect(tampered.payload).toContain('Reporting period unavailable')
-      expect(tampered.payload).not.toContain('1 January 2019')
+      expect(tampered.payload).toContain(
+        yearOnly
+          ? '1 January 2019 to 31 December 2020'
+          : '1 January 2019 to 31 March 2020'
+      )
     })
 
     test('requests the selected inclusive date range using an exclusive end date', async () => {

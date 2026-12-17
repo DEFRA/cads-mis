@@ -12,7 +12,6 @@
         {% if period %}
           <input type="hidden" name="startDate" value="{{ period.startDate }}">
           <input type="hidden" name="endDate" value="{{ period.endDate }}">
-          <input type="hidden" name="periodSig" value="{{ period.periodSig }}">
         {% endif %}
         {{ govukButton({ text: 'Check status', classes: 'govuk-button--secondary' }) }}
       </form>
@@ -30,7 +29,7 @@
     {{ appHeading({ text: 'There is a problem displaying your report' }) }}
     <p class="govuk-body">The report may be too large to display, or there may be a temporary problem. Try again or download the report as an Excel file.</p>
     {{ govukButton({ text: 'Try again', href: jobPageUrl }) }}
-    <p class="govuk-body"><a class="govuk-link" href="{{ jobPath }}/download{% if period %}?startDate={{ period.startDate }}&amp;endDate={{ period.endDate }}&amp;periodSig={{ period.periodSig }}{% endif %}">Download the report as Excel (xlsx)</a></p>
+    <p class="govuk-body"><a class="govuk-link" href="{{ jobPath }}/download{% if period %}?startDate={{ period.startDate }}&amp;endDate={{ period.endDate }}{% endif %}">Download the report as Excel (xlsx)</a></p>
   {% else %}
     {{ appHeading({ text: 'There is a problem checking your report' }) }}
     <p class="govuk-body">We could not {% if status == 'download-unavailable' %}get a download link{% else %}check the report status{% endif %}. Try checking again.</p>
@@ -38,7 +37,6 @@
       {% if period %}
         <input type="hidden" name="startDate" value="{{ period.startDate }}">
         <input type="hidden" name="endDate" value="{{ period.endDate }}">
-        <input type="hidden" name="periodSig" value="{{ period.periodSig }}">
       {% endif %}
       {{ govukButton({ text: 'Check status' }) }}
     </form>
