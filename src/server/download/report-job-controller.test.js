@@ -7,6 +7,7 @@ import {
   getReportJobDownload
 } from '../common/clients/requests/mibff/report-jobs.js'
 import { getConfig } from '../../config/config.js'
+import { reportJobPageController } from './report-job-controller.js'
 
 vi.mock('../../auth/auth-required.js', () => ({
   authRequired: vi.fn((_request, h) => h.continue)
@@ -44,6 +45,7 @@ describe.each(Object.keys(asyncReports))(
 
     beforeEach(() => {
       vi.resetAllMocks()
+      vi.spyOn(globalThis, 'fetch')
       getUserReportPermissions.mockResolvedValue({
         permissions: ['REPORT_VIEW']
       })
@@ -57,6 +59,13 @@ describe.each(Object.keys(asyncReports))(
         downloadUrl: 'https://example.com/report.xlsx?signature=example',
         expiresAt: new Date(Date.now() + 900000).toISOString()
       })
+      fetch.mockResolvedValue(
+        new Response(JSON.stringify([{ deathYear: 2026, breed: '<script>' }]))
+      )
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
     })
 
     test('renders usable options and a POST form without JavaScript', async () => {
@@ -75,7 +84,7 @@ describe.each(Object.keys(asyncReports))(
       }
     })
 
-    test('creates one job with the existing parameter format and redirects', async () => {
+    test('creates one job with date boundaries and redirects', async () => {
       const response = await server.inject({
         method: 'POST',
         url: `${reportPath}/jobs`,
@@ -83,16 +92,127 @@ describe.each(Object.keys(asyncReports))(
         payload: yearOnly ? 'year=2020' : 'year=2020&month=3'
       })
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(`${jobPath}?download=1`)
+      const location = new URL(response.headers.location, 'http://localhost')
+      expect(location.pathname).toBe(jobPath)
+      expect(location.searchParams.get('startDate')).toBe(
+        yearOnly ? '2020-01-01' : '2020-03-01'
+      )
+      expect(location.searchParams.get('endDate')).toBe(
+        yearOnly ? '2021-01-01' : '2020-04-01'
+      )
+      expect(location.searchParams.has('periodSig')).toBe(false)
       expect(response.headers['cache-control']).toContain('no-store')
       expect(createReportJob).toHaveBeenCalledOnce()
       expect(createReportJob).toHaveBeenCalledWith(
         expect.anything(),
         reportKey,
         yearOnly
-          ? { year: '2020', reportType: 'xlsx' }
-          : { year: '2020', month: '03', reportType: 'xlsx' }
+          ? {
+              startDate: '2020-01-01',
+              endDate: '2021-01-01',
+              reportType: 'xlsx'
+            }
+          : {
+              startDate: '2020-03-01',
+              endDate: '2020-04-01',
+              reportType: 'xlsx'
+            }
       )
+
+      const pending = await server.inject(response.headers.location)
+      expect(pending.payload).toContain('name="startDate"')
+      expect(pending.payload).toContain('data-ready-url=')
+      expect(pending.payload).toContain('startDate=')
+      getReportJob.mockResolvedValue({
+        jobId,
+        status: 'complete',
+        isReady: true
+      })
+      const results = await server.inject(response.headers.location)
+      expect(results.statusCode).toBe(200)
+      expect(results.payload).toContain(
+        yearOnly
+          ? '1 January 2020 to 31 December 2020'
+          : '1 March 2020 to 31 March 2020'
+      )
+      expect(results.payload).toContain('app-report-results-container')
+      location.searchParams.set('startDate', '2019-01-01')
+      fetch.mockResolvedValue(new Response('[{"deathYear":2020}]'))
+      const tampered = await server.inject(location.pathname + location.search)
+      expect(tampered.payload).toContain(
+        yearOnly
+          ? '1 January 2019 to 31 December 2020'
+          : '1 January 2019 to 31 March 2020'
+      )
+    })
+
+    test('requests the selected inclusive date range using an exclusive end date', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `${reportPath}/jobs`,
+        payload: {
+          periodType: 'range',
+          year: 'invalid',
+          month: 'invalid',
+          'startDate-day': '1',
+          'startDate-month': '1',
+          'startDate-year': '2024',
+          'endDate-day': '31',
+          'endDate-month': '3',
+          'endDate-year': '2024'
+        }
+      })
+      expect(response.statusCode).toBe(303)
+      expect(createReportJob).toHaveBeenCalledWith(
+        expect.anything(),
+        reportKey,
+        {
+          startDate: '2024-01-01',
+          endDate: '2024-04-01',
+          reportType: 'xlsx'
+        }
+      )
+      getReportJob.mockResolvedValue({
+        jobId,
+        status: 'complete',
+        isReady: true
+      })
+      const results = await server.inject(response.headers.location)
+      expect(results.payload).toContain('1 January 2024 to 31 March 2024')
+    })
+
+    test('retains the range and displays an accessible error when it exceeds three months', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `${reportPath}/jobs`,
+        payload: {
+          periodType: 'range',
+          'startDate-day': '1',
+          'startDate-month': '1',
+          'startDate-year': '2024',
+          'endDate-day': '1',
+          'endDate-month': '4',
+          'endDate-year': '2024'
+        }
+      })
+      expect(response.statusCode).toBe(400)
+      expect(response.payload).toContain('no more than 3 months')
+      expect(response.payload).toContain('href="#startDate-day"')
+      expect(response.payload).toContain('id="startDate-error"')
+      expect(response.payload).toMatch(/id="period-range"[^>]*checked/)
+      expect(response.payload).toMatch(/id="startDate-day"[^>]*value="1"/)
+      expect(createReportJob).not.toHaveBeenCalled()
+    })
+
+    test('rejects unknown period types instead of creating a job', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `${reportPath}/jobs`,
+        payload: { periodType: 'other', year: '2020', month: '3' }
+      })
+      expect(response.statusCode).toBe(400)
+      expect(response.payload).toContain('Select a reporting period')
+      expect(createReportJob).not.toHaveBeenCalled()
     })
 
     test('does not automatically retry a job creation whose result is unknown', async () => {
@@ -155,9 +275,35 @@ describe.each(Object.keys(asyncReports))(
         expect(createReportJob).toHaveBeenCalledWith(
           expect.anything(),
           reportKey,
-          { year: '2020', reportType: 'xlsx' }
+          {
+            startDate: '2020-01-01',
+            endDate: '2021-01-01',
+            reportType: 'xlsx'
+          }
         )
       })
+    } else {
+      test.each([
+        ['1', '2020-01-01', '2020-02-01'],
+        ['02', '2020-02-01', '2020-03-01'],
+        ['11', '2020-11-01', '2020-12-01'],
+        ['12', '2020-12-01', '2021-01-01']
+      ])(
+        'uses the correct date boundaries for month %s',
+        async (month, startDate, endDate) => {
+          const response = await server.inject({
+            method: 'POST',
+            url: `${reportPath}/jobs`,
+            payload: { year: '2020', month }
+          })
+          expect(response.statusCode).toBe(303)
+          expect(createReportJob).toHaveBeenCalledWith(
+            expect.anything(),
+            reportKey,
+            { startDate, endDate, reportType: 'xlsx' }
+          )
+        }
+      )
     }
 
     test.each(['pending', 'processing'])(
@@ -169,6 +315,7 @@ describe.each(Object.keys(asyncReports))(
         expect(page.payload).toContain('Your report is being prepared')
         expect(page.payload).toContain('Check status')
         expect(page.payload).toContain(`${jobPath}/status`)
+        expect(page.payload).toContain(`data-ready-url="${jobPath}"`)
         const response = await server.inject(`${jobPath}/status`)
         expect(response.result).toEqual({ status })
         expect(getReportJob).toHaveBeenCalledWith(
@@ -181,32 +328,90 @@ describe.each(Object.keys(asyncReports))(
       }
     )
 
-    test('renders ready link without proxying the report and enables automatic download', async () => {
+    test('renders JSON results and downloads XLSX on demand', async () => {
       getReportJob.mockResolvedValue({
         jobId,
         status: 'complete',
         isReady: true
       })
-      const page = await server.inject(`${jobPath}?download=1`)
+      const page = await server.inject(jobPath)
       expect(page.statusCode).toBe(200)
-      expect(page.payload).toContain('Your report is ready')
-      expect(page.payload).toContain(
-        'https://example.com/report.xlsx?signature=example'
-      )
-      expect(page.payload).toContain('data-module="report-job-download"')
+      expect(page.payload).toContain('Death Year')
+      expect(page.payload).toContain('2026')
+      expect(page.payload).toContain('&lt;script&gt;')
+      expect(page.payload).not.toContain('<script></script>')
+      expect(page.payload).toContain(`href="${jobPath}/download"`)
+      expect(page.payload).not.toContain('signature=example')
       expect(page.headers['cache-control']).toContain('no-store')
       expect(page.headers['referrer-policy']).toBe('no-referrer')
       expect(getReportJobDownload).toHaveBeenCalledWith(
         expect.anything(),
         reportKey,
-        jobId
+        jobId,
+        'json'
       )
       expect(createReportJob).not.toHaveBeenCalled()
-
-      const manualPage = await server.inject(jobPath)
-      expect(manualPage.payload).not.toContain(
-        'data-module="report-job-download"'
+      expect(fetch).toHaveBeenCalledWith(
+        expect.any(URL),
+        expect.objectContaining({ redirect: 'error' })
       )
+      const download = await server.inject(`${jobPath}/download`)
+      expect(download.statusCode).toBe(302)
+      expect(download.headers.location).toBe(
+        'https://example.com/report.xlsx?signature=example'
+      )
+      expect(download.headers['cache-control']).toContain('no-store')
+      expect(getReportJobDownload).toHaveBeenLastCalledWith(
+        expect.anything(),
+        reportKey,
+        jobId,
+        'xlsx'
+      )
+    })
+
+    test('shows an empty result without a table', async () => {
+      getReportJob.mockResolvedValue({
+        jobId,
+        status: 'complete',
+        isReady: true
+      })
+      fetch.mockResolvedValue(new Response('[]'))
+      const page = await server.inject(jobPath)
+      expect(page.statusCode).toBe(200)
+      expect(page.payload).toContain('No data was found')
+      expect(page.payload).toContain(`href="${jobPath}/download"`)
+    })
+
+    test.each([
+      ['invalid JSON', () => new Response('not json')],
+      ['invalid shape', () => new Response('{"data":[]}')],
+      ['HTTP error', () => new Response('', { status: 500 })],
+      [
+        'oversized Content-Length',
+        () =>
+          new Response('[]', {
+            headers: { 'content-length': String(80 * 1024 * 1024 + 1) }
+          })
+      ],
+      ['oversized body', () => new Response('x'.repeat(80 * 1024 * 1024 + 1))]
+    ])('offers a download if report data has %s', async (_label, response) => {
+      getReportJob.mockResolvedValue({
+        jobId,
+        status: 'complete',
+        isReady: true
+      })
+      fetch.mockResolvedValue(response())
+      const page = await server.inject(jobPath)
+      expect(page.statusCode).toBe(502)
+      expect(page.payload).toContain('problem displaying your report')
+      expect(page.payload).toContain(`href="${jobPath}/download"`)
+    })
+
+    test('does not request a download for an incomplete job', async () => {
+      const response = await server.inject(`${jobPath}/download`)
+      expect(response.statusCode).toBe(200)
+      expect(response.payload).toContain('Your report is being prepared')
+      expect(getReportJobDownload).not.toHaveBeenCalled()
     })
 
     test.each([
@@ -242,7 +447,7 @@ describe.each(Object.keys(asyncReports))(
       getReportJobDownload.mockResolvedValue(download)
       const page = await server.inject(jobPath)
       expect(page.statusCode).toBe(502)
-      expect(page.payload).toContain('get a download link')
+      expect(page.payload).toContain('problem displaying your report')
       expect(page.payload).not.toContain(download.downloadUrl)
     })
 
@@ -296,7 +501,8 @@ describe.each(Object.keys(asyncReports))(
           payload: { year: '2020', month: '3' }
         },
         { method: 'GET', url: `/report/unsupported/jobs/${jobId}` },
-        { method: 'GET', url: `/report/unsupported/jobs/${jobId}/status` }
+        { method: 'GET', url: `/report/unsupported/jobs/${jobId}/status` },
+        { method: 'GET', url: `/report/unsupported/jobs/${jobId}/download` }
       ]) {
         expect((await server.inject(route)).statusCode).toBe(404)
       }
@@ -306,3 +512,91 @@ describe.each(Object.keys(asyncReports))(
     })
   }
 )
+
+describe('report data failure diagnostics', () => {
+  const reportKey = 'gb_cattle_deaths'
+  let request
+  let h
+
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.spyOn(globalThis, 'fetch')
+    request = {
+      params: { reportKey, jobId },
+      logger: { error: vi.fn() }
+    }
+    const response = {
+      header: vi.fn().mockReturnThis(),
+      code: vi.fn().mockReturnThis()
+    }
+    h = { view: vi.fn().mockReturnValue(response) }
+    getReportJob.mockResolvedValue({ jobId, status: 'complete', isReady: true })
+    getReportJobDownload.mockResolvedValue({
+      downloadUrl: 'https://example.com/report?signature=secret',
+      expiresAt: '2099-01-01'
+    })
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  test.each([
+    [
+      'oversized response',
+      () =>
+        fetch.mockResolvedValue(
+          new Response('[]', {
+            headers: { 'content-length': String(80 * 1024 * 1024 + 1) }
+          })
+        ),
+      'report-data-too-large',
+      {
+        contentLength: 80 * 1024 * 1024 + 1,
+        maxReportBytes: 80 * 1024 * 1024
+      }
+    ],
+    [
+      'invalid JSON',
+      () => fetch.mockResolvedValue(new Response('secret content')),
+      'report-json-invalid',
+      { bytesReceived: 14 }
+    ],
+    [
+      'HTTP failure',
+      () => fetch.mockResolvedValue(new Response('', { status: 403 })),
+      'report-fetch-http-error',
+      { statusCode: 403, hasBody: true }
+    ],
+    [
+      'backend failure',
+      () =>
+        getReportJobDownload.mockRejectedValue({
+          output: { statusCode: 503 },
+          message: 'secret content'
+        }),
+      'report-link-request-failed',
+      { statusCode: 503 }
+    ],
+    [
+      'invalid URL',
+      () =>
+        getReportJobDownload.mockResolvedValue({
+          downloadUrl: 'not a URL secret content'
+        }),
+      'report-link-url-invalid',
+      {}
+    ]
+  ])(
+    'logs safe, visible details for %s',
+    async (_label, setup, reason, details) => {
+      setup()
+      await reportJobPageController.handler(request, h)
+      expect(request.logger.error).toHaveBeenCalledWith(
+        { event: 'report-job-data', reportKey, jobId, reason, ...details },
+        `Unable to display report data: ${reason} ${JSON.stringify(details)}`
+      )
+      expect(JSON.stringify(request.logger.error.mock.calls)).not.toContain(
+        'secret'
+      )
+    }
+  )
+})
