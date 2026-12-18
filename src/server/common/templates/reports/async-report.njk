@@ -7,7 +7,7 @@
   {% if periodError %}
     {{ govukErrorSummary({
       titleText: "There is a problem",
-      errorList: [{ text: periodError, href: "#year" }]
+      errorList: [{ text: periodError, href: "#" + (periodErrorTarget or "year") }]
     }) }}
   {% endif %}
   {{ appHeading({
@@ -21,6 +21,8 @@
         years: periodOptions.years,
         months: periodOptions.months,
         yearOnly: yearOnly,
+        periodType: periodType,
+        values: periodValues,
         errorMessage: { text: periodError } if periodError else null
     }) }}
 
