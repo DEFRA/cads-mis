@@ -48,6 +48,9 @@ describe('context and cache', () => {
           expect(contextResult.getAssetPath('application.js')).toBe(
             '/public/javascripts/application.js'
           )
+          expect(
+            contextResult.getAssetPath('stylesheets/application.scss')
+          ).toBe('/public/stylesheets/application.css')
         })
       })
 
