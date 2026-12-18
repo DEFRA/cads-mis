@@ -43,6 +43,23 @@ export default [
     }
   },
   {
+    files: ['public/assets/js/holding_overview*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { ...globals.browser }
+    }
+  },
+  {
+    files: ['public/assets/js/holding_overview.js'],
+    languageOptions: {
+      globals: {
+        d3: 'readonly',
+        embeddedData: 'readonly',
+        maplibregl: 'readonly'
+      }
+    }
+  },
+  {
     files: [
       '.vite/**/*.js',
       '**/*.test.{js,cjs}',
