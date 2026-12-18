@@ -1,15 +1,15 @@
-import { getUserReports } from '../common/clients/requests/mibff/get-user-reports.js'
+import { getUserReportGroups } from '../common/clients/requests/mibff/get-user-report-groups.js'
 
 export const dashboardController = {
   async handler(request, h) {
-    const reports = await getUserReports(request)
+    const reportGroups = await getUserReportGroups(request)
 
     return h.view('dashboard/index', {
       pageTitle: 'Dashboard',
       heading: 'Dashboard',
       breadcrumbs: [],
       viewModel: {
-        reports
+        reportGroups
       }
     })
   }
