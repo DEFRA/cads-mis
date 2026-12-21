@@ -6,12 +6,15 @@ vi.mock('../../auth/auth-required.js', () => ({
   authRequired: vi.fn((_req, h) => h.continue)
 }))
 
-vi.mock(import('../common/clients/requests/mibff/get-user-reports.js'), () => ({
-  getUserReports: vi.fn()
-}))
+vi.mock(
+  import('../common/clients/requests/mibff/get-user-report-groups.js'),
+  () => ({
+    getUserReportGroups: vi.fn()
+  })
+)
 
-const { getUserReports } = await import(
-  '../common/clients/requests/mibff/get-user-reports.js'
+const { getUserReportGroups } = await import(
+  '../common/clients/requests/mibff/get-user-report-groups.js'
 )
 
 describe('#dashboardController', () => {
@@ -30,20 +33,19 @@ describe('#dashboardController', () => {
     vi.clearAllMocks()
   })
 
-  describe('GET reports page with reports', async () => {
+  describe('GET report groups page displays groups', async () => {
     const mockResponse = [
       {
-        reportId: 'some-id',
-        title: 'Important Report',
-        description: 'Important details',
-        reportKey: 'important-report-key',
-        isActive: true
+        groupId: 'abc123',
+        groupKey: 'test_group_key',
+        title: 'Test Group A',
+        displayOrder: 1
       }
     ]
     let response = null
 
     beforeAll(async () => {
-      getUserReports.mockResolvedValue(mockResponse)
+      getUserReportGroups.mockResolvedValue(mockResponse)
       response = await server.inject({
         method: 'GET',
         url: '/dashboard'
@@ -55,33 +57,30 @@ describe('#dashboardController', () => {
       expect(response.statusCode).toBe(statusCodes.ok)
     })
 
-    test('Should show link to report', async () => {
+    test('Should show link to report group', async () => {
       const dom = new JSDOM(response.result)
       const { body } = dom.window.document
-
-      // # Revert once holding overview report not hard coded
-      // const link = body.querySelector('a.portal-card-link')
-      const link = body.querySelectorAll('a.portal-card-link')[1]
+      const link = body.querySelector('a.portal-card-link')
 
       expect(link).not.toBeNull()
       expect(link?.getAttribute('href')).toEqual(
-        expect.stringContaining('report/important-report-key')
+        expect.stringContaining('reports/test_group_key')
       )
       expect(
         link?.querySelector('.govuk-summary-card__title').innerHTML
-      ).toEqual(expect.stringContaining('Important Report'))
+      ).toEqual(expect.stringContaining('Test Group A'))
       expect(link?.querySelector('.govuk-body-s').innerHTML).toEqual(
-        expect.stringContaining('Important details')
+        expect.stringContaining('View all Test Group A')
       )
     })
   })
 
-  describe('GET reports page with no reports', async () => {
+  describe('GET report groups page with no groups', async () => {
     const emptyMockResponse = []
     let response = null
 
     beforeAll(async () => {
-      getUserReports.mockResolvedValue(emptyMockResponse)
+      getUserReportGroups.mockResolvedValue(emptyMockResponse)
       response = await server.inject({
         method: 'GET',
         url: '/dashboard'
@@ -93,9 +92,9 @@ describe('#dashboardController', () => {
       expect(response.statusCode).toBe(statusCodes.ok)
     })
 
-    test('Should show holding message for no reports', async () => {
+    test('Should show holding message for no report groups', async () => {
       expect(response.result).toEqual(
-        expect.stringContaining('No reports found.')
+        expect.stringContaining('No report groups found.')
       )
     })
   })

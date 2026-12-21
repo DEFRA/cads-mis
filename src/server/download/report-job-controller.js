@@ -1,5 +1,5 @@
 import Boom from '@hapi/boom'
-import { asyncReports } from '../report/async-reports.js'
+import { asyncReports } from '../reports/utils/async-reports.js'
 import {
   createReportJob,
   getReportJob,
@@ -8,10 +8,13 @@ import {
 import {
   validateReportPeriod,
   reportPeriodOptions
-} from '../report/report-period.js'
+} from '../reports/utils/report-period.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { getConfig } from '../../config/config.js'
-import { createJobPeriod, readJobPeriod } from './report-job-period.js'
+import {
+  createJobPeriod,
+  readJobPeriod
+} from '../reports/utils/report-job-period.js'
 
 const jobIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -30,8 +33,16 @@ function getReportKey(request) {
   return reportKey
 }
 
-function jobPath(reportKey, jobId) {
-  return `/report/${reportKey}/jobs/${jobId}`
+function getGroupKey(request) {
+  return request.params.groupKey
+}
+
+function reportPathFor(groupKey, reportKey) {
+  return `/reports/${groupKey}/${reportKey}`
+}
+
+function jobPath(groupKey, reportKey, jobId) {
+  return `${reportPathFor(groupKey, reportKey)}/jobs/${jobId}`
 }
 
 function validateJobId(jobId) {
@@ -70,12 +81,12 @@ function periodQuery(period) {
   return `?${new URLSearchParams({ startDate, endDate })}`
 }
 
-function statusView(h, reportKey, jobId, status, period) {
-  const path = jobPath(reportKey, jobId)
+function statusView(h, groupKey, reportKey, jobId, status, period) {
+  const path = jobPath(groupKey, reportKey, jobId)
   return noStore(
     h.view('download/report-job', {
       pageTitle: 'Report status',
-      reportPath: `/report/${reportKey}`,
+      reportPath: reportPathFor(groupKey, reportKey),
       jobPath: path,
       jobPageUrl: `${path}${periodQuery(period)}`,
       period,
@@ -238,7 +249,8 @@ function extractedDates(year, yearOnly, selectedMonth) {
 export const startReportJobController = {
   handler: async (request, h) => {
     const reportKey = getReportKey(request)
-    const reportPath = `/report/${reportKey}`
+    const groupKey = getGroupKey(request)
+    const reportPath = reportPathFor(groupKey, reportKey)
     const payload = request.payload ?? {}
     const { year, month, periodType = 'month' } = payload
     const yearOnly = reportKey === 'gb_cattle_deaths'
@@ -247,8 +259,9 @@ export const startReportJobController = {
     if (!isValid) {
       return noStore(
         h
-          .view(`report/views/${reportKey}`, {
+          .view(`reports/report/views/${reportKey}`, {
             pageTitle: `Error: ${asyncReports[reportKey]}`,
+            groupKey,
             reportKey,
             periodOptions: reportPeriodOptions(year, month),
             periodType,
@@ -297,7 +310,7 @@ export const startReportJobController = {
     return noStore(
       h
         .redirect(
-          `${jobPath(reportKey, result.jobId)}${periodQuery(createJobPeriod(dates))}`
+          `${jobPath(groupKey, reportKey, result.jobId)}${periodQuery(createJobPeriod(dates))}`
         )
         .code(statusCodes.seeOther)
     )
@@ -314,6 +327,7 @@ export const reportJobStatusController = {
 export const reportJobPageController = {
   handler: async (request, h) => {
     const reportKey = getReportKey(request)
+    const groupKey = getGroupKey(request)
     const { jobId } = request.params
     validateJobId(jobId)
     const period = readJobPeriod(request.query)
@@ -322,13 +336,18 @@ export const reportJobPageController = {
       status = await readStatus(request)
     } catch (error) {
       request.log(['error', 'report-job-status'], error)
-      return statusView(h, reportKey, jobId, 'unavailable', period).code(
-        statusCodes.badGateway
-      )
+      return statusView(
+        h,
+        groupKey,
+        reportKey,
+        jobId,
+        'unavailable',
+        period
+      ).code(statusCodes.badGateway)
     }
 
     if (status !== 'complete') {
-      return statusView(h, reportKey, jobId, status, period)
+      return statusView(h, groupKey, reportKey, jobId, status, period)
     }
 
     try {
@@ -339,8 +358,8 @@ export const reportJobPageController = {
           pageTitle: asyncReports[reportKey],
           heading: asyncReports[reportKey],
           periodHeading: period?.heading,
-          reportPath: `/report/${reportKey}`,
-          downloadPath: `${jobPath(reportKey, jobId)}/download${periodQuery(period)}`,
+          reportPath: reportPathFor(groupKey, reportKey),
+          downloadPath: `${jobPath(groupKey, reportKey, jobId)}/download${periodQuery(period)}`,
           ...tableData(data)
         })
       )
@@ -360,9 +379,14 @@ export const reportJobPageController = {
         },
         `Unable to display report data: ${reason} ${JSON.stringify(details)}`
       )
-      return statusView(h, reportKey, jobId, 'data-unavailable', period).code(
-        statusCodes.badGateway
-      )
+      return statusView(
+        h,
+        groupKey,
+        reportKey,
+        jobId,
+        'data-unavailable',
+        period
+      ).code(statusCodes.badGateway)
     }
   }
 }
@@ -370,13 +394,14 @@ export const reportJobPageController = {
 export const reportJobDownloadController = {
   handler: async (request, h) => {
     const reportKey = getReportKey(request)
+    const groupKey = getGroupKey(request)
     const { jobId } = request.params
     validateJobId(jobId)
     const period = readJobPeriod(request.query)
     try {
       const status = await readStatus(request)
       if (status !== 'complete') {
-        return statusView(h, reportKey, jobId, status, period)
+        return statusView(h, groupKey, reportKey, jobId, status, period)
       }
       const url = await reportUrl(request, reportKey, jobId, 'xlsx')
       return noStore(h.redirect(url.href))
@@ -387,6 +412,7 @@ export const reportJobDownloadController = {
       )
       return statusView(
         h,
+        groupKey,
         reportKey,
         jobId,
         'download-unavailable',

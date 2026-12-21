@@ -1,36 +1,22 @@
 {% extends 'layouts/page.njk' %}
-{% from "report-item/macro.njk" import appReportItem %}
+{% from "report-group-item/macro.njk" import appReportGroupItem %}
 
 {% block content %}
   {{ appHeading({
     text: heading,
-    caption: "Select a report to open the corresponding CADS PORTAL dashboard."
+    caption: "Select a group to view a list of reports."
   }) }}
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column">
       <div class="govuk-body" data-testid="app-page-body">
         <main class="govuk-main-wrapper ">
-          <div class="govuk-grid-row">
-            <div class="govuk-grid-column-one-half portal-card" data-testid="report-item">
-              <a href="../holding-overview" class="portal-card-link">
-                <div class="govuk-summary-card">
-                  <div class="govuk-summary-card__title-wrapper">
-                    <h2 class="govuk-summary-card__title" data-testid="report-item-title">Holding overview</h2>
-                  </div>
-                  <div class="govuk-summary-card__content">
-                    <p class="govuk-body-s" data-testid="report-item-description">
-                      Holding overview demo report
-                    </p>
-                  </div>
-                </div>
-              </a>
-            </div>
-            {% for item in viewModel.reports %}
-              {{ appReportItem(item) }}
+          <div class="govuk-grid-row app-card-grid">
+            {% for item in viewModel.reportGroups %}
+              {{ appReportGroupItem(item) }}
             {% else %}
               <div class="govuk-summary-card__content">
-                <p class="govuk-body-s">No reports found.</p>
+                <p class="govuk-body-s">No report groups found.</p>
               </div>
             {% endfor %}
           </div>
@@ -38,5 +24,4 @@
       </div>
     </div>
   </div>
-
 {% endblock %}

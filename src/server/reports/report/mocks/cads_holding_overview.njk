@@ -1,0 +1,44 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  {{ appHeading({
+    text: 'Holding Overview'
+  }) }}
+
+
+
+
+
+
+  <body class="govuk-template__body">
+<script>
+  document.body.className += ' js-enabled';
+</script>
+<link href="https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.css"
+      rel="stylesheet">
+
+<!-- OS branding + MapLibre GL -->
+<link href="https://cdn.jsdelivr.net/gh/OrdnanceSurvey/os-api-branding@latest/os-api-branding.css"
+      rel="stylesheet"/>
+<link href="https://unpkg.com/maplibre-gl@5.7.1/dist/maplibre-gl.css"
+      rel="stylesheet"/>
+<link href="/public/assets/css/dashboard_2.css" rel="stylesheet"/>
+<!-- D3.js -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+
+<div class="govuk-width-container">
+
+  <main class="govuk-main-wrapper govuk-!-padding-top-3 govuk-!-padding-bottom-3"></main>
+</div>
+
+
+<!-- OS branding + MapLibre JS -->
+<script src="https://cdn.jsdelivr.net/gh/OrdnanceSurvey/os-api-branding@latest/os-api-branding.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.7.1/dist/maplibre-gl.js"></script>
+
+<script type="module" src="/public/assets/js/dashboard_2.js"></script>
+
+
+</body>
+{% endblock %}

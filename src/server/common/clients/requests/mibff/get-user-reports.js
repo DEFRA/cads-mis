@@ -5,9 +5,10 @@ import { createApiClient } from '../../api-client.js'
  * Fetch all reports for the authenticated user.
  *
  * @param {import('@hapi/hapi').Request} request
+ * @param {string} groupKey
  * @returns {Promise<ReportListItem[]>}
  */
-export function getUserReports(request) {
+export function getUserReports(request, groupKey) {
   const api = createApiClient(request)
-  return api.get('/api/v1/bff/mi/reports')
+  return api.get(`/api/v1/bff/mi/reports/${groupKey}/`)
 }

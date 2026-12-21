@@ -1,14 +1,14 @@
-import { reportController } from './controller.js'
-import { authRequired } from '../../auth/auth-required.js'
+import { reportDetailController } from './controller.js'
+import { authRequired } from '../../../auth/auth-required.js'
 
-export const reports = {
+export const reportDetail = {
   plugin: {
-    name: 'reports',
+    name: 'reportDetail',
     register(server) {
       server.route([
         {
           method: 'GET',
-          path: '/report/{reportKey}',
+          path: '/reports/{groupKey}/{reportKey}',
           options: {
             auth: {
               strategy: 'session',
@@ -16,7 +16,7 @@ export const reports = {
             },
             pre: [authRequired]
           },
-          ...reportController
+          ...reportDetailController
         }
       ])
     }

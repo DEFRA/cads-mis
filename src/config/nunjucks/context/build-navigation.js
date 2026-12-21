@@ -12,11 +12,6 @@ export function buildNavigation(request) {
       current: request?.path === '/dashboard'
     },
     {
-      text: 'Administration',
-      href: '/administration',
-      current: request?.path === '/administration'
-    },
-    {
       text: 'Sign out',
       href: '/logout',
       current: false

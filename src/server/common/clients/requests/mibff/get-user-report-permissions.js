@@ -5,6 +5,7 @@ import { createApiClient } from '../../api-client.js'
  * Fetch report permissions for the authenticated user.
  *
  * @param {import('@hapi/hapi').Request} request
+ * @param {string} reportKey
  * @returns {Promise<ReportPermissionItem>}
  */
 export function getUserReportPermissions(request, reportKey) {
