@@ -15,7 +15,7 @@
   }) }}
 
   <p class="govuk-body">Your report may take several minutes to prepare.</p>
-  <form method="post" action="/report/{{ reportKey }}/jobs" data-module="report-job-submit">
+  <form method="post" action="/reports/{{ groupKey }}/{{ reportKey }}/jobs" data-module="report-job-submit">
     {{ appYearMonthPicker({
         startYear: 2016,
         years: periodOptions.years,

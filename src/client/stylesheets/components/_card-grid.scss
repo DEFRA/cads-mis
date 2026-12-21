@@ -1,0 +1,36 @@
+@use 'govuk-frontend' as *;
+
+// Flex row instead of floated columns, so cards in a row stay the same
+// height and a taller card can't snag the next float.
+.app-card-grid {
+  display: flex;
+  flex-wrap: wrap;
+
+  .portal-card {
+    display: flex;
+
+    // Spacing between rows lives on the column, outside the link, so the
+    // focus outline hugs the card rather than including the gap.
+    @include govuk-responsive-margin(6, 'bottom');
+  }
+
+  .portal-card-link {
+    display: flex;
+    flex: 1;
+    width: 100%;
+
+    // The whole card is the link, so replace the default GOV.UK focus
+    // (yellow fill plus black underline) with an outline around the card.
+    &:focus {
+      background: none;
+      box-shadow: none;
+      outline: 3px solid $govuk-focus-colour;
+      outline-offset: 0;
+    }
+  }
+
+  .govuk-summary-card {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}

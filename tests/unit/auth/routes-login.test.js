@@ -119,7 +119,7 @@ describe('GET /login', () => {
 
     const res = await server.inject({
       method: 'GET',
-      url: '/login?redirect=%2Freport%2Fholding_summary'
+      url: '/login?redirect=%2Freports%2Fgb_statistical_reports%2Fholding_summary'
     })
 
     const redirectUrl = new URL(res.headers.location)
@@ -127,7 +127,9 @@ describe('GET /login', () => {
 
     expect(setSession).toHaveBeenCalledWith(
       `oidc:${state}`,
-      expect.objectContaining({ redirectTo: '/report/holding_summary' })
+      expect.objectContaining({
+        redirectTo: '/reports/gb_statistical_reports/holding_summary'
+      })
     )
   })
 
@@ -238,7 +240,7 @@ describe('GET /login', () => {
     getSession.mockResolvedValue({
       oidcState: 'ABC',
       oidcNonce: 'XYZ',
-      redirectTo: '/report/holding_summary'
+      redirectTo: '/reports/gb_statistical_reports/holding_summary'
     })
 
     server = await createTestServer(loginRoutes)
@@ -253,7 +255,9 @@ describe('GET /login', () => {
     })
 
     expect(res.statusCode).toBe(302)
-    expect(res.headers.location).toBe('/report/holding_summary')
+    expect(res.headers.location).toBe(
+      '/reports/gb_statistical_reports/holding_summary'
+    )
   })
 
   it('redirects to auth config default url when session value missing', async () => {

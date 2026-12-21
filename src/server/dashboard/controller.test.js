@@ -36,9 +36,9 @@ describe('#dashboardController', () => {
   describe('GET report groups page displays groups', async () => {
     const mockResponse = [
       {
-        groupId: 'some-id',
-        groupKey: 'group-key',
-        title: 'Test Group Reports',
+        groupId: 'abc123',
+        groupKey: 'test_group_key',
+        title: 'Test Group A',
         displayOrder: 1
       }
     ]
@@ -64,13 +64,13 @@ describe('#dashboardController', () => {
 
       expect(link).not.toBeNull()
       expect(link?.getAttribute('href')).toEqual(
-        expect.stringContaining('reports/group-key')
+        expect.stringContaining('reports/test_group_key')
       )
       expect(
         link?.querySelector('.govuk-summary-card__title').innerHTML
-      ).toEqual(expect.stringContaining('Test Group Reports'))
+      ).toEqual(expect.stringContaining('Test Group A'))
       expect(link?.querySelector('.govuk-body-s').innerHTML).toEqual(
-        expect.stringContaining('View all Test Group Reports')
+        expect.stringContaining('View all Test Group A')
       )
     })
   })

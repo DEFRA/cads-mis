@@ -13,7 +13,7 @@ export const download = {
       server.route([
         {
           method: 'POST',
-          path: '/report/{reportKey}/jobs',
+          path: '/reports/{groupKey}/{reportKey}/jobs',
           options: {
             auth: { strategy: 'session', mode: 'try' },
             pre: [authRequired]
@@ -22,7 +22,7 @@ export const download = {
         },
         {
           method: 'GET',
-          path: '/report/{reportKey}/jobs/{jobId}',
+          path: '/reports/{groupKey}/{reportKey}/jobs/{jobId}',
           options: {
             auth: { strategy: 'session', mode: 'try' },
             pre: [authRequired]
@@ -31,7 +31,7 @@ export const download = {
         },
         {
           method: 'GET',
-          path: '/report/{reportKey}/jobs/{jobId}/status',
+          path: '/reports/{groupKey}/{reportKey}/jobs/{jobId}/status',
           options: {
             auth: { strategy: 'session', mode: 'try' },
             pre: [authRequired]
@@ -40,7 +40,7 @@ export const download = {
         },
         {
           method: 'GET',
-          path: '/report/{reportKey}/jobs/{jobId}/download',
+          path: '/reports/{groupKey}/{reportKey}/jobs/{jobId}/download',
           options: {
             auth: { strategy: 'session', mode: 'try' },
             pre: [authRequired]

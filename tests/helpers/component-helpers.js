@@ -35,7 +35,9 @@ export function renderComponent(componentName, params, callBlock) {
   const macroName = `app${
     componentName.charAt(0).toUpperCase() + camelCase(componentName.slice(1))
   }`
-  const macroParams = JSON.stringify(params, null, 2)
+  const macroParams = (Array.isArray(params) ? params : [params])
+    .map((param) => JSON.stringify(param, null, 2))
+    .join(', ')
   let macroString = `{%- from "${macroPath}" import ${macroName} -%}`
 
   if (callBlock) {

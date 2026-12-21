@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { asyncReports } from '../report/async-reports.js'
+import { asyncReports } from '../reports/utils/async-reports.js'
 import { getUserReportPermissions } from '../common/clients/requests/mibff/get-user-report-permissions.js'
 import {
   createReportJob,
@@ -24,11 +24,12 @@ vi.mock('../common/clients/requests/mibff/report-jobs.js', () => ({
   getReportJobDownload: vi.fn()
 }))
 
+const groupKey = 'gb_statistical_reports'
 const jobId = '692e1109-5ef5-4cc0-8dd2-3b372693cf73'
 describe.each(Object.keys(asyncReports))(
   '%s report job journey',
   (reportKey) => {
-    const reportPath = `/report/${reportKey}`
+    const reportPath = `/reports/${groupKey}/${reportKey}`
     const jobPath = `${reportPath}/jobs/${jobId}`
     const yearOnly = reportKey === 'gb_cattle_deaths'
     let server
@@ -497,12 +498,21 @@ describe.each(Object.keys(asyncReports))(
       for (const route of [
         {
           method: 'POST',
-          url: '/report/unsupported/jobs',
+          url: `/reports/${groupKey}/unsupported/jobs`,
           payload: { year: '2020', month: '3' }
         },
-        { method: 'GET', url: `/report/unsupported/jobs/${jobId}` },
-        { method: 'GET', url: `/report/unsupported/jobs/${jobId}/status` },
-        { method: 'GET', url: `/report/unsupported/jobs/${jobId}/download` }
+        {
+          method: 'GET',
+          url: `/reports/${groupKey}/unsupported/jobs/${jobId}`
+        },
+        {
+          method: 'GET',
+          url: `/reports/${groupKey}/unsupported/jobs/${jobId}/status`
+        },
+        {
+          method: 'GET',
+          url: `/reports/${groupKey}/unsupported/jobs/${jobId}/download`
+        }
       ]) {
         expect((await server.inject(route)).statusCode).toBe(404)
       }

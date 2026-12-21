@@ -26,6 +26,6 @@ describe('Report Group Item Component', () => {
 
   test('Should link to the correct reports URL', () => {
     const href = $item('a.portal-card-link').attr('href')
-    expect(href).toBe('../reports/gb_statistical_reports')
+    expect(href).toBe('/reports/gb_statistical_reports')
   })
 })

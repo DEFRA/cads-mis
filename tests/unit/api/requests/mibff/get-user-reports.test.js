@@ -18,13 +18,13 @@ describe('getUserReports', () => {
       get: mockGet
     })
 
-    const result = await getUserReports(request)
+    const result = await getUserReports(request, 'test_group')
 
     // createApiClient called with request
     expect(createApiClient).toHaveBeenCalledWith(request)
 
     // correct endpoint
-    expect(mockGet).toHaveBeenCalledWith('/api/v1/bff/mi/reports')
+    expect(mockGet).toHaveBeenCalledWith('/api/v1/bff/mi/reports/test_group/')
 
     // returns the value from mockGet
     expect(result).toEqual([{ id: 1, name: 'Report A' }])

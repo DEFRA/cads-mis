@@ -1,17 +1,19 @@
 import Boom from '@hapi/boom'
-import { reportPermissionTypes } from '../../auth/constants/permissions.js'
-import { hasPermission } from '../../auth/permission-helper.js'
-import { getUserReportPermissions } from '../common/clients/requests/mibff/get-user-report-permissions.js'
-import { reportPeriodOptions } from './report-period.js'
-import { asyncReports } from './async-reports.js'
+import { reportPermissionTypes } from '../../../auth/constants/permissions.js'
+import { hasPermission } from '../../../auth/permission-helper.js'
+import { getUserReportPermissions } from '../../common/clients/requests/mibff/get-user-report-permissions.js'
+import { reportPeriodOptions } from '../utils/report-period.js'
+import { formatGroupKey } from '../utils/format-group-key.js'
+import { asyncReports } from '../utils/async-reports.js'
 
-export const reportController = {
+export const reportDetailController = {
   handler: async (request, h) => {
+    const groupKey = request.params.groupKey
     const reportKey = request.params.reportKey
 
     let reportPermissions
     try {
-      /** @type {import('../common/clients/types/mibff/report-permission.js').ReportPermissionItem} */
+      /** @type {import('../../common/clients/types/mibff/report-permission.js').ReportPermissionItem} */
       reportPermissions = await getUserReportPermissions(request, reportKey)
     } catch (err) {
       request.log(['error', 'report-permissions'], err)
@@ -27,8 +29,8 @@ export const reportController = {
     const canExport = true
 
     const viewPath = reportKey.startsWith('gb_')
-      ? `report/views/${reportKey}`
-      : `report/mocks/${reportKey}`
+      ? `reports/report/views/${reportKey}`
+      : `reports/report/mocks/${reportKey}`
 
     return h.view(viewPath, {
       pageTitle: 'Report',
@@ -41,9 +43,14 @@ export const reportController = {
           href: '/dashboard'
         },
         {
+          text: formatGroupKey(groupKey),
+          href: `/reports/${groupKey}`
+        },
+        {
           text: 'Report'
         }
       ],
+      groupKey,
       reportKey,
       ...(Object.hasOwn(asyncReports, reportKey)
         ? { periodOptions: reportPeriodOptions() }

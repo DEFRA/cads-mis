@@ -1,14 +1,14 @@
-import { createServer } from '../server.js'
-import { statusCodes } from '../common/constants/status-codes.js'
-import { reportPermissionTypes } from '../../auth/constants/permissions.js'
-import { getUserReportPermissions } from '../common/clients/requests/mibff/get-user-report-permissions.js'
+import { createServer } from '../../server.js'
+import { statusCodes } from '../../common/constants/status-codes.js'
+import { reportPermissionTypes } from '../../../auth/constants/permissions.js'
+import { getUserReportPermissions } from '../../common/clients/requests/mibff/get-user-report-permissions.js'
 
-vi.mock('../../auth/auth-required.js', () => ({
+vi.mock('../../../auth/auth-required.js', () => ({
   authRequired: vi.fn((_req, h) => h.continue)
 }))
 
 vi.mock(
-  '../common/clients/requests/mibff/get-user-report-permissions.js',
+  '../../common/clients/requests/mibff/get-user-report-permissions.js',
   () => ({
     getUserReportPermissions: vi.fn()
   })
@@ -43,7 +43,7 @@ describe('#reportController', () => {
 
     const { result, statusCode } = await server.inject({
       method: 'GET',
-      url: '/report/holding_summary'
+      url: '/reports/gb_statistical_reports/holding_summary'
     })
 
     expect(statusCode).toBe(statusCodes.ok)
@@ -58,7 +58,7 @@ describe('#reportController', () => {
 
     const { result, statusCode } = await server.inject({
       method: 'GET',
-      url: '/report/gb_cattle_registrations'
+      url: '/reports/gb_statistical_reports/gb_cattle_registrations'
     })
 
     expect(statusCode).toBe(statusCodes.ok)
@@ -73,7 +73,7 @@ describe('#reportController', () => {
 
     const { statusCode } = await server.inject({
       method: 'GET',
-      url: '/report/holding_summary'
+      url: '/reports/gb_statistical_reports/holding_summary'
     })
 
     expect(statusCode).toBe(statusCodes.forbidden)
@@ -84,7 +84,7 @@ describe('#reportController', () => {
 
     const { statusCode } = await server.inject({
       method: 'GET',
-      url: '/report/holding_summary'
+      url: '/reports/gb_statistical_reports/holding_summary'
     })
 
     expect(statusCode).toBe(statusCodes.badGateway)

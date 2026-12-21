@@ -3,6 +3,7 @@ import { renderComponent } from '../../../../../tests/helpers/component-helpers.
 describe('Report Item Component', () => {
   let $item
 
+  const groupKey = 'gb_statistical_reports'
   const report = {
     reportKey: 'holding_summary',
     title: 'Holding summary',
@@ -10,7 +11,7 @@ describe('Report Item Component', () => {
   }
 
   beforeEach(() => {
-    $item = renderComponent('report-item', report)
+    $item = renderComponent('report-item', [groupKey, report])
   })
 
   test('Should render report item component', () => {
@@ -31,6 +32,6 @@ describe('Report Item Component', () => {
 
   test('Should link to the correct report URL', () => {
     const href = $item('a.portal-card-link').attr('href')
-    expect(href).toBe('../report/holding_summary')
+    expect(href).toBe('/reports/gb_statistical_reports/holding_summary')
   })
 })

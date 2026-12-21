@@ -4,9 +4,11 @@ import { getSafeRedirectPath } from '../../../src/auth/helpers/safe-redirect.js'
 describe('getSafeRedirectPath', () => {
   it('returns same-site absolute paths unchanged', () => {
     expect(getSafeRedirectPath('/dashboard')).toBe('/dashboard')
-    expect(getSafeRedirectPath('/report/holding_summary?page=2')).toBe(
-      '/report/holding_summary?page=2'
-    )
+    expect(
+      getSafeRedirectPath(
+        '/reports/gb_statistical_reports/holding_summary?page=2'
+      )
+    ).toBe('/reports/gb_statistical_reports/holding_summary?page=2')
   })
 
   it('rejects absolute URLs and returns the fallback', () => {

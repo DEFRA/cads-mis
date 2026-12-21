@@ -35,11 +35,6 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
-        text: 'Administration',
-        href: '/administration'
-      },
-      {
-        current: false,
         text: 'Sign out',
         href: '/logout'
       }

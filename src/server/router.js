@@ -2,9 +2,9 @@ import inert from '@hapi/inert'
 
 import { home } from './home/index.js'
 import { health } from './health/index.js'
-import { administration } from './administration/index.js'
 import { dashboard } from './dashboard/index.js'
-import { reports } from './report/index.js'
+import { reportListing } from './reports/index.js'
+import { reportDetail } from './reports/report/index.js'
 import { download } from './download/index.js'
 import { holdingOverview } from './holding-overview/index.js'
 
@@ -22,9 +22,9 @@ export const router = {
       // Application specific routes, add your own routes here
       await server.register([
         home,
-        administration,
         dashboard,
-        reports,
+        reportListing,
+        reportDetail,
         download,
         holdingOverview
       ])
