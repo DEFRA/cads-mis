@@ -1,0 +1,46 @@
+<!doctype html>
+<html class="govuk-template" lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>{{ pageTitle }} – CADS Portal</title>
+    <link rel="stylesheet" href="{{ getAssetPath('stylesheets/application.scss') }}">
+    <link rel="stylesheet" href="{{ assetPath }}/css/holding_overview.css">
+    <link rel="stylesheet" href="{{ assetPath }}/css/holding_overview_widgets.css">
+  </head>
+  <body class="govuk-template__body">
+    <a class="govuk-skip-link skip" href="#overview">Skip to report</a>
+    <header>
+      <div class="wrap flex">
+        <a class="brand" href="/dashboard">CADS<span>Portal</span></a>
+        <div class="tools"><button id="print" type="button">Print</button></div>
+      </div>
+    </header>
+    <main id="overview" tabindex="-1">
+      <div class="hero">
+        <div class="wrap">
+          <div class="heading">
+            <h1 class="govuk-heading-xl">Holding overview</h1>
+            <p>Requested CPH: {{ cphId }}</p>
+            <p>This prototype displays demo data, not data for the requested CPH.</p>
+          </div>
+        </div>
+      </div>
+      <div class="wrap body" data-widget-report data-resource-url="{{ resourceUrl }}">
+        <noscript><p>JavaScript is required to display the report widgets.</p></noscript>
+        {% include "holding-keeper/template.njk" %}
+        <div class="duo">
+          {% include "movement-trends/template.njk" %}
+          {% include "annual-movements/template.njk" %}
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap"><strong>CADS Portal</strong> <a href="#overview">Back to top ↑</a></div>
+    </footer>
+    <script type="module" src="{{ getAssetPath('holding-overview.js') }}"></script>
+  </body>
+</html>
+
+

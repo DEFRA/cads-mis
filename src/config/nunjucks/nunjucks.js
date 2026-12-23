@@ -24,7 +24,8 @@ export function getNunjucksEnvironment() {
     [
       'node_modules/govuk-frontend/dist/',
       path.resolve(dirname, '../../server/common/templates'),
-      path.resolve(dirname, '../../server/common/components')
+      path.resolve(dirname, '../../server/common/components'),
+      path.resolve(dirname, '../../server/common/widgets')
     ],
     {
       autoescape: true,

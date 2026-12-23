@@ -25,7 +25,8 @@ export default (_env, argv) => {
           './javascripts/application.js',
           './stylesheets/application.scss'
         ]
-      }
+      },
+      'holding-overview': './javascripts/holding-overview.js'
     },
     experiments: {
       outputModule: true

@@ -1,0 +1,7 @@
+{% from "status.njk" import resourceStatus %}
+{% from "chart.njk" import chart %}
+<article id="get_movement_trends" data-widget="annual-movements" aria-busy="true">
+  <div class="head"><h2>Annual movements</h2><button type="button" data-mode>Show bars</button></div>
+  {{ resourceStatus('movement-trends', 'annual movements') }}
+  {{ chart() }}
+</article>
