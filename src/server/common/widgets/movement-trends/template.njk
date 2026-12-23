@@ -1,0 +1,19 @@
+{% from "status.njk" import resourceStatus %}
+{% from "chart/macro.njk" import chart %}
+<article data-widget="movement-trends" aria-busy="true">
+  <div class="head">
+    <h2>Movement trends</h2>
+    <div class="actions">
+      <select class="govuk-select" data-filter aria-label="Movement trend breakdown">
+        <option value="year">By year</option>
+        <option value="species">By species</option>
+        <option value="speciesYear">Species by year</option>
+        <option value="events">Events in the past year</option>
+      </select>
+      <button type="button" data-mode>Show bars</button>
+    </div>
+  </div>
+  {{ resourceStatus('movement-trends', 'movement trends') }}
+  {{ resourceStatus('livestock', 'events') }}
+  {{ chart() }}
+</article>

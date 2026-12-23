@@ -1,0 +1,31 @@
+{% from "status.njk" import resourceStatus %}
+<article id="get_location_keeper" data-widget="holding-keeper" aria-busy="true">
+  <h2>Holding and keeper information</h2>
+  {{ resourceStatus('holding', 'holding and keeper information') }}
+  <div data-content="holding" hidden>
+    <dl class="facts">
+      {% for field, label in [
+        ['cph', 'Holding number'], ['holdingType', 'Holding type'], ['cphType', 'CPH type'],
+        ['status', 'Status'], ['effectiveFrom', 'Active from'], ['effectiveTo', 'End date'],
+        ['licence', 'Licence'], ['mapReference', 'Map reference'], ['coordinates', 'Eastings / northings'],
+        ['keeper', 'Keeper'], ['address', 'Address'], ['telephone', 'Telephone'], ['email', 'Email'],
+        ['localAuthority', 'Local authority'], ['lastModified', 'Last update'], ['alternativeIdentifiers', 'Alternative identifiers']
+      ] %}
+        <div><dt>{{ label }}</dt><dd data-field="{{ field }}"></dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+  {{ resourceStatus('livestock', 'health and restrictions') }}
+  <div data-content="livestock" hidden>
+    <details><summary>Health and restrictions</summary>
+      <dl class="facts">
+        {% for field, label in [
+          ['enforcement', 'CI enforcement'], ['enforced', 'In force since'], ['restriction', 'Restriction'],
+          ['restricted', 'In force since'], ['bvd', 'BVD status'], ['updated', 'BVD last updated']
+        ] %}
+          <div><dt>{{ label }}</dt><dd data-health="{{ field }}"></dd></div>
+        {% endfor %}
+      </dl>
+    </details>
+  </div>
+</article>
