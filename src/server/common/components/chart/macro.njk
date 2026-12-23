@@ -1,0 +1,28 @@
+{% macro chart() %}
+  <div class="app-chart" data-chart-content hidden>
+    <div class="app-chart__key">
+      <div class="app-chart__legend" data-legend></div>
+      <span data-unit></span>
+    </div>
+    <div class="app-chart__plot" data-plot>
+      <svg class="app-chart__svg" role="img" data-chart></svg>
+      <div class="app-chart__hint" data-chart-hint aria-hidden="true" hidden></div>
+    </div>
+    <div class="govuk-visually-hidden" data-chart-notice role="status" aria-live="polite"></div>
+    <details class="app-chart__data">
+      <summary>View chart data</summary>
+      <div class="app-chart__scroll" tabindex="0" role="region" data-table-region>
+        <table class="govuk-table">
+          <caption class="govuk-visually-hidden" data-caption></caption>
+          <thead class="govuk-table__head"><tr class="govuk-table__row" data-headings></tr></thead>
+          <tbody class="govuk-table__body" data-rows></tbody>
+        </table>
+      </div>
+    </details>
+    <p data-empty hidden>No data in this period.</p>
+    <template data-heading-template><th class="govuk-table__header" scope="col"></th></template>
+    <template data-row-template><tr class="govuk-table__row"></tr></template>
+    <template data-cell-template><td class="govuk-table__cell"></td></template>
+    <template data-legend-template><span class="app-chart__legend-item"><i class="app-chart__swatch" aria-hidden="true"></i><span data-label></span></span></template>
+  </div>
+{% endmacro %}

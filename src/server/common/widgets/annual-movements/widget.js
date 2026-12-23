@@ -1,4 +1,4 @@
-import { renderChart } from '../chart.js'
+import { renderChart } from '../../components/chart/chart.js'
 import { movementChart } from '../movement-data.js'
 
 export class AnnualMovementsWidget {
@@ -28,6 +28,7 @@ export class AnnualMovementsWidget {
     renderChart(this.element, {
       ...movementChart(this.data, 'year'),
       title: 'Annual moves on and off',
+      unit: 'Movements',
       line: this.line
     })
   }

@@ -50,6 +50,7 @@ describe('holding overview report', () => {
     expect(response.result).toContain('id="get_movement_trends"')
     expect(response.result).not.toContain('/assets/js/holding_overview_data.js')
     expect(response.result).not.toContain('/assets/js/holding_overview.js')
+    expect(response.result).not.toContain('holding_overview_widgets.css')
     expect(response.result).toContain('holding-overview.')
     expect(response.result).toContain('/12%2F345%2F6789/resources')
     expect(response.headers['content-security-policy']).toContain(

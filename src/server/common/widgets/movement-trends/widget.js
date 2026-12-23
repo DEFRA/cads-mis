@@ -1,4 +1,4 @@
-import { renderChart } from '../chart.js'
+import { renderChart } from '../../components/chart/chart.js'
 import { eventsChart, movementChart } from '../movement-data.js'
 
 export class MovementTrendsWidget {

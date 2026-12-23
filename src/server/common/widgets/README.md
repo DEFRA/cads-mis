@@ -3,8 +3,8 @@
 Each widget lives in its own directory with a Nunjucks template and a browser
 module. Templates are rendered as part of the report shell; JavaScript binds
 data into their existing elements rather than compiling templates in the
-browser. Shared chart and resource-status templates live alongside the widget
-directories.
+browser. The shared chart component lives in `../components/chart`; the
+resource-status template lives alongside the widget directories.
 
 A widget instance exposes:
 
