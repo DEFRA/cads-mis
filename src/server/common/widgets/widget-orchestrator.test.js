@@ -1,5 +1,5 @@
 import { JSDOM } from 'jsdom'
-import { WidgetOrchestrator } from './orchestrator.js'
+import { WidgetOrchestrator } from './widget-orchestrator.js'
 
 describe('WidgetOrchestrator', () => {
   afterEach(() => {

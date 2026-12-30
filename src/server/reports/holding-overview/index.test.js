@@ -2,10 +2,20 @@ import { JSDOM } from 'jsdom'
 import { createServer } from '../../server.js'
 import { authRequired } from '../../../auth/auth-required.js'
 import { getMockResource, mockDelay } from './mock-resources.js'
-import { WidgetOrchestrator } from '../../common/widgets/orchestrator.js'
+import { WidgetOrchestrator } from '../../common/widgets/widget-orchestrator.js'
 import { HoldingKeeperWidget } from '../../common/widgets/holding-keeper/widget.js'
 import { MovementTrendsWidget } from '../../common/widgets/movement-trends/widget.js'
 import { AnnualMovementsWidget } from '../../common/widgets/annual-movements/widget.js'
+
+vi.mock('govuk-frontend', () => ({
+  createAll: vi.fn(),
+  Button: {},
+  Checkboxes: {},
+  ErrorSummary: {},
+  Header: {},
+  Radios: {},
+  SkipLink: {}
+}))
 
 vi.mock('../../../auth/auth-required.js', () => ({
   authRequired: vi.fn((_request, h) => h.continue)
@@ -51,7 +61,12 @@ describe('holding overview report', () => {
     expect(response.result).not.toContain('/assets/js/holding_overview_data.js')
     expect(response.result).not.toContain('/assets/js/holding_overview.js')
     expect(response.result).not.toContain('holding_overview_widgets.css')
-    expect(response.result).toContain('holding-overview.')
+    expect(response.result).toMatch(
+      /<script type="module" src="[^"]*application(?:\.[^"]*)?\.js"><\/script>/
+    )
+    expect(response.result).not.toMatch(
+      /javascripts\/holding-overview[^"/]*\.js/
+    )
     expect(response.result).toContain('/12%2F345%2F6789/resources')
     expect(response.headers['content-security-policy']).toContain(
       "script-src 'self'"
@@ -59,6 +74,44 @@ describe('holding overview report', () => {
     expect(response.headers['content-security-policy']).not.toContain(
       'cdn.jsdelivr.net'
     )
+  })
+
+  test('initializes the report and print button from the application bundle', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/reports/cads-gb-reports/holding-overview/123'
+    })
+    const dom = new JSDOM(response.result)
+    const fetchResource = vi.fn(() => new Promise(() => {}))
+    const print = vi.fn()
+
+    vi.stubGlobal('document', dom.window.document)
+    vi.stubGlobal('window', dom.window)
+    vi.stubGlobal('fetch', fetchResource)
+    dom.window.print = print
+
+    try {
+      vi.resetModules()
+      await import('../../../client/javascripts/application.js')
+
+      expect(fetchResource).toHaveBeenCalledTimes(3)
+      expect(
+        fetchResource.mock.calls
+          .map(([, options]) => JSON.parse(options.body).resource)
+          .sort()
+      ).toEqual(['holding', 'livestock', 'movement-trends'])
+      dom.window.document.getElementById('print').click()
+      expect(print).toHaveBeenCalledOnce()
+
+      dom.window.document.getElementById('print').remove()
+      vi.resetModules()
+      await expect(
+        import('../../../client/javascripts/application.js')
+      ).resolves.toBeDefined()
+    } finally {
+      vi.unstubAllGlobals()
+      dom.window.close()
+    }
   })
 
   test('escapes the CPH identifier', async () => {
@@ -115,7 +168,7 @@ describe('holding overview report', () => {
       runScripts: 'outside-only'
     })
     const { window } = dom
-    const root = window.document.querySelector('[data-widget-report]')
+    const root = window.document.querySelector('[data-module="widget-report"]')
     const widgets = [
       new HoldingKeeperWidget(
         root.querySelector('[data-widget="holding-keeper"]')
@@ -204,7 +257,9 @@ describe('holding overview report', () => {
       url: '/reports/cads-gb-reports/holding-overview/123'
     })
     const dom = new JSDOM(response.result)
-    const root = dom.window.document.querySelector('[data-widget-report]')
+    const root = dom.window.document.querySelector(
+      '[data-module="widget-report"]'
+    )
     const widgets = [
       new MovementTrendsWidget(
         root.querySelector('[data-widget="movement-trends"]')

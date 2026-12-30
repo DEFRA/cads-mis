@@ -26,7 +26,7 @@
           </div>
         </div>
       </div>
-      <div class="wrap body" data-widget-report data-resource-url="{{ resourceUrl }}">
+      <div class="wrap body" data-module="widget-report" data-resource-url="{{ resourceUrl }}">
         <noscript><p>JavaScript is required to display the report widgets.</p></noscript>
         {% include "holding-keeper/template.njk" %}
         <div class="duo">
@@ -38,7 +38,7 @@
     <footer>
       <div class="wrap"><strong>CADS Portal</strong> <a href="#overview">Back to top ↑</a></div>
     </footer>
-    <script type="module" src="{{ getAssetPath('holding-overview.js') }}"></script>
+    <script type="module" src="{{ getAssetPath('application.js') }}"></script>
   </body>
 </html>
 
