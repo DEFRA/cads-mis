@@ -30,7 +30,7 @@ describe('getUserReportPermissions', () => {
 
     // correct endpoint
     expect(mockGet).toHaveBeenCalledWith(
-      `/api/v1/bff/mi/reports/${reportKey}/permissions`
+      `/api/v1/reports/${reportKey}/permissions`
     )
 
     // returns the value from mockGet

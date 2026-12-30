@@ -10,5 +10,5 @@ import { createApiClient } from '../../api-client.js'
  */
 export function getUserReports(request, groupKey) {
   const api = createApiClient(request)
-  return api.get(`/api/v1/bff/mi/reports/${groupKey}/`)
+  return api.get(`/api/v1/reports/${groupKey}/`)
 }
