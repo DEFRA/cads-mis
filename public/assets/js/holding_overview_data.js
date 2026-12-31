@@ -4,7 +4,7 @@ const embeddedData = {
   'api/routes.json': {
     '/holdings/H-001': '/api/v1/holdings/1X%2F1XX%2F0XXX',
     '/holdings/H-INDEX': '/api/v1/holdings/0X%2F1XX%2F0XX9',
-    '/holdings': '/api/v1/bff/mi/ukv/holdings',
+    '/holdings': '/api/v1/bovine/reports/locations',
     '/movements/MV-1001': '/api/v1/movements/MV-1001',
     '/movements/MV-1001/animals': '/api/v1/movements/MV-1001/animals',
     '/movements/MV-1002': '/api/v1/movements/MV-1002',
@@ -183,7 +183,7 @@ const embeddedData = {
       }
     ]
   },
-  '/api/v1/bff/mi/ukv/holdings': {
+  '/api/v1/bovine/reports/locations': {
     count: 2,
     totalCount: 2,
     page: 1,
@@ -193,7 +193,7 @@ const embeddedData = {
     hasPreviousPage: false,
     message: null,
     description: null,
-    parameters: { path: '/api/v1/bff/mi/ukv/holdings', query: null },
+    parameters: { path: '/api/v1/bovine/reports/locations', query: null },
     results: [
       {
         id: '1X/1XX/0XXX',

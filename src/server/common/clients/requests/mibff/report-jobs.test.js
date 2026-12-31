@@ -23,20 +23,20 @@ test.each(['gb_cattle_deaths', 'gb_cattle_imports', 'gb_cattle_registrations'])(
     getReportJobDownload(request, reportKey, 'job-id', 'json')
     getReportJobDownload(request, reportKey, 'job-id', 'xlsx')
     expect(api.post).toHaveBeenCalledWith(
-      `/api/v1/bff/mi/reports/${reportKey}/jobs`,
+      `/api/v1/reports/${reportKey}/jobs`,
       params
     )
     expect(api.get).toHaveBeenNthCalledWith(
       1,
-      `/api/v1/bff/mi/reports/${reportKey}/jobs/job-id`
+      `/api/v1/reports/${reportKey}/jobs/job-id`
     )
     expect(api.get).toHaveBeenNthCalledWith(
       2,
-      `/api/v1/bff/mi/reports/${reportKey}/job/job-id?fileType=json`
+      `/api/v1/reports/${reportKey}/job/job-id?fileType=json`
     )
     expect(api.get).toHaveBeenNthCalledWith(
       3,
-      `/api/v1/bff/mi/reports/${reportKey}/job/job-id?fileType=xlsx`
+      `/api/v1/reports/${reportKey}/job/job-id?fileType=xlsx`
     )
   }
 )
