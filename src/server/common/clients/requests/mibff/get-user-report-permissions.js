@@ -10,5 +10,5 @@ import { createApiClient } from '../../api-client.js'
  */
 export function getUserReportPermissions(request, reportKey) {
   const api = createApiClient(request)
-  return api.get(`/api/v1/bff/mi/reports/${reportKey}/permissions`)
+  return api.get(`/api/v1/reports/${reportKey}/permissions`)
 }
