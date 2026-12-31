@@ -1,0 +1,12 @@
+{% macro resourceStatus(resource, label) %}
+  <div data-resource-status="{{ resource }}" role="status">
+    <div class="loading" data-loading>Loading {{ label }}…</div>
+    <div data-error hidden>
+      <div class="notice">Could not load {{ label }}. <button type="button" data-retry="{{ resource }}">Retry</button></div>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro widgetError() %}
+  <div class="notice" data-widget-error role="alert" hidden>This widget could not be started.</div>
+{% endmacro %}

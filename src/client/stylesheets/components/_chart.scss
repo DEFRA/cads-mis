@@ -1,0 +1,95 @@
+.app-chart {
+  min-width: 0;
+}
+
+.app-chart__key,
+.app-chart__legend:not([hidden]),
+.app-chart__legend-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-chart__key {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.app-chart__legend-item {
+  gap: 6px;
+}
+
+.app-chart__swatch {
+  width: 16px;
+  height: 10px;
+  background-color: var(--app-chart-colour);
+}
+
+.app-chart__swatch[data-pattern='1'] {
+  background-image: repeating-linear-gradient(45deg, transparent 0 3px, #ffffff 3px 4px);
+}
+
+.app-chart__swatch[data-pattern='2'] {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 3px, #ffffff 3px 4px);
+}
+
+.app-chart__swatch[data-pattern='3'] {
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, #ffffff 3px 4px);
+}
+
+.app-chart__swatch[data-line] {
+  height: 0;
+  border-top: 3px solid var(--app-chart-colour);
+  background: none;
+}
+
+.app-chart__swatch[data-line][data-pattern='1'],
+.app-chart__swatch[data-line][data-pattern='3'] {
+  border-top-style: dashed;
+}
+
+.app-chart__swatch[data-line][data-pattern='2'] {
+  border-top-style: dotted;
+}
+
+.app-chart__plot {
+  position: relative;
+}
+
+.app-chart__svg {
+  width: 100%;
+  overflow: visible;
+  font: inherit;
+}
+
+.app-chart__svg:not([hidden]) {
+  display: block;
+}
+
+.app-chart__svg text {
+  fill: #536978;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.app-chart__hint {
+  position: absolute;
+  z-index: 1;
+  max-width: 80%;
+  padding: 8px;
+  border: 1px solid #536978;
+  background: #ffffff;
+  color: #0b0c0c;
+  pointer-events: none;
+}
+
+.app-chart__data {
+  margin-top: 5px;
+}
+
+.app-chart__scroll {
+  overflow-x: auto;
+}
+

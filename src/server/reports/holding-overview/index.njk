@@ -1,0 +1,28 @@
+{% extends 'layouts/report.njk' %}
+{% from "holding-keeper/template.njk" import holdingKeeper %}
+{% from "movement-trends/template.njk" import movementTrends %}
+{% from "annual-movements/template.njk" import annualMovements %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ getAssetPath('stylesheets/holding-overview.scss') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="hero">
+    <div class="wrap">
+      <div class="heading">
+        <h1 class="govuk-heading-xl">Holding overview</h1>
+        <p>Requested CPH: {{ cphId }}</p>
+        <p>This prototype displays demo data, not data for the requested CPH.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap body" data-module="widget-report" data-resource-url="{{ resourceUrl }}">
+    <noscript><p>JavaScript is required to display the report widgets.</p></noscript>
+    {{ holdingKeeper('get_location_keeper') }}
+    <div class="duo">
+      {{ movementTrends() }}
+      {{ annualMovements('get_movement_trends') }}
+    </div>
+  </div>
+{% endblock %}

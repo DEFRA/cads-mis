@@ -613,6 +613,7 @@ function zip(files) {
 }
 
 const $ = (id) => document.getElementById(id)
+const threeWidgetReport = document.body.hasAttribute('data-three-widget-report')
 const esc = (v) =>
   String(v ?? 'Not recorded').replace(
     /[&<>"']/g,
@@ -717,10 +718,23 @@ async function api(path, mode = 'normal') {
     ? reportViewResponse(path, response).results[0]
     : normalizeApiResponse(path, response)
 }
+// Share the fixture-backed resource between the overview and annual charts.
+const movementTrendLoads = new Map()
+function movementTrends(path) {
+  if (!movementTrendLoads.has(path)) {
+    const load = api(path).catch((error) => {
+      movementTrendLoads.delete(path)
+      throw error
+    })
+    movementTrendLoads.set(path, load)
+  }
+  return movementTrendLoads.get(path)
+}
 const extra = () => json('overview/data/livestock.json')
 const journeys = () => json('overview/data/journeys.json')
 async function widget(id, load, paint) {
   const el = $(id)
+  if (threeWidgetReport && !el) return
   const token = Symbol('widget load')
   seq.set(id, token)
   el.dataset.apiWidget = id
@@ -890,8 +904,8 @@ function dialog(title, html) {
   $('detail').scrollTop = 0
   $('close').focus({ preventScroll: true })
 }
-$('close').onclick = () => $('detail').close()
-$('print').onclick = () => window.print()
+if ($('close')) $('close').onclick = () => $('detail').close()
+if ($('print')) $('print').onclick = () => window.print()
 const colors = ['#078477', '#6757b9', '#ad6811', '#b84759']
 const dot = (c, t) =>
   '<span><i class="dot" style="--c:' + c + '"></i>' + esc(t) + '</span>'
@@ -1227,7 +1241,7 @@ function holdingFacts(h) {
     ['Alternative identifiers', h.alternativeIdentifiers?.join(', ')]
   ])
 }
-$('holdingInfo').onclick = () => {
+$('holdingInfo')?.addEventListener('click', () => {
   dialog('Holding details', '')
   widget(
     'get_movement',
@@ -1236,7 +1250,7 @@ $('holdingInfo').onclick = () => {
       (el.innerHTML =
         holdingFacts(h) + act('linked', '', 'View linked holdings'))
   )
-}
+})
 widget(
   'get_location_stock_total',
   () => api(H, 'raw'),
@@ -1403,7 +1417,7 @@ widget(
 )
 widget(
   'get_movement_trends_direction',
-  () => api(H + '/movement-trends'),
+  () => movementTrends(H + '/movement-trends'),
   (d, el) => {
     el.innerHTML = '<div id="trendPlot" class="chartBox"></div>'
     let lines = true
@@ -1567,23 +1581,10 @@ function indicators(d, el) {
   }
   draw()
 }
-function loadMovement(cph) {
-  const base = cph === C ? H : M
-  model.cph = cph
-  model.active = null
-  model.journey = null
-  model.moves = null
-  disposeMap('moveMap')
-  widget(
-    'movementTotals',
-    () => api(base + '/movement-summary', 'raw'),
-    (d, el) =>
-      (el.innerHTML =
-        '<h3>On and off movements</h3>' + directionSummary(d, base === M))
-  )
+function loadAnnualMovements(base) {
   widget(
     'get_movement_trends',
-    () => api(base + '/movement-trends'),
+    () => movementTrends(base + '/movement-trends'),
     (d, el) => {
       el.innerHTML =
         '<div class="head"><h3>Annual movements</h3><button type="button">Show bars</button></div><div class="chartBox"></div>'
@@ -1603,6 +1604,22 @@ function loadMovement(cph) {
       paint()
     }
   )
+}
+function loadMovement(cph) {
+  const base = cph === C ? H : M
+  model.cph = cph
+  model.active = null
+  model.journey = null
+  model.moves = null
+  disposeMap('moveMap')
+  widget(
+    'movementTotals',
+    () => api(base + '/movement-summary', 'raw'),
+    (d, el) =>
+      (el.innerHTML =
+        '<h3>On and off movements</h3>' + directionSummary(d, base === M))
+  )
+  loadAnnualMovements(base)
   $('get_movement_indicators').hidden = base !== M
   if (base === M) {
     widget(
@@ -2763,7 +2780,7 @@ function lifetime([a, h], el) {
   $('wholeLife').onclick = () => selectLeg(null)
 }
 
-$('findRecords').onclick = () => {
+$('findRecords')?.addEventListener('click', () => {
   dialog('Find records', '<div id="directory"></div>')
   widget(
     'directory',
@@ -2867,7 +2884,7 @@ $('findRecords').onclick = () => {
         .catch(() => {})
     }
   )
-}
+})
 
 const relationship = {
   selected: 'Selected holding',
@@ -3301,7 +3318,7 @@ function syncFullscreen() {
 }
 document.addEventListener('fullscreenchange', syncFullscreen)
 document.addEventListener('keydown', (e) => {
-  if ($('detail').open) return
+  if ($('detail')?.open) return
   if (e.key === 'Escape') {
     const mapEl = document.activeElement?.closest('.map')
     const open = mapInstances
@@ -3383,4 +3400,8 @@ function stockMap(d, el) {
   })
 }
 widget('get_location_map', () => api(H + '/holding-map'), stockMap)
-initReport()
+if (threeWidgetReport) {
+  loadAnnualMovements(H)
+} else {
+  initReport()
+}

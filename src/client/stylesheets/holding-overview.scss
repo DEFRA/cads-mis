@@ -1,0 +1,24 @@
+// Explicit extensions allow the IDE to resolve these Sass partials.
+// stylelint-disable scss/load-partial-extension
+@use './report.scss';
+@use '../../server/common/widgets/holding-keeper/holding-keeper.scss';
+@use '../../server/common/widgets/movement-trends/movement-trends.scss';
+// stylelint-enable scss/load-partial-extension
+
+.app-report .hero {
+  background-image: url('../assets/images/holding-overview-hero.svg');
+  background-position: right bottom;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 600px) {
+  .app-report .hero {
+    background-position: right -25px bottom;
+  }
+}
+
+@media print {
+  .app-report .hero {
+    background-image: none;
+  }
+}

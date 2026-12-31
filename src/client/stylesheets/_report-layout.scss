@@ -1,0 +1,372 @@
+.app-report-template {
+  scroll-padding-top: 64px;
+  scroll-behavior: smooth;
+  background: #f3f6f8;
+}
+
+.app-report {
+  --green: #006e62;
+  --muted: #506577;
+  --rule: #dbe4e8;
+
+  margin: 0;
+  background: #f3f6f8;
+  color: #152e40;
+  font: 15px/1.48 -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  button,
+  select,
+  input {
+    min-height: 38px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #627787;
+    border-radius: 7px;
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+  }
+
+  button,
+  select,
+  a,
+  summary {
+    cursor: pointer;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  button:hover,
+  summary:hover {
+    background: #edf6f5;
+  }
+
+  a,
+  summary {
+    color: var(--green);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 3px solid #f1ba25;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px #142c3c;
+    scroll-margin-block: 12px;
+  }
+
+  main:focus {
+    outline: 0;
+  }
+
+  .skip:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skip:focus {
+    position: absolute;
+    z-index: 20;
+    padding: 10px;
+    background: #ffffff;
+  }
+
+  .wrap {
+    width: min(1380px, 92%);
+    margin: auto;
+  }
+
+  .flex,
+  .brand,
+  .tools,
+  .tools button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .flex {
+    justify-content: space-between;
+  }
+
+  header {
+    background: #112e41;
+    color: #ffffff;
+  }
+
+  header .wrap {
+    height: 63px;
+  }
+
+  .brand,
+  .tools button {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .brand {
+    gap: 9px;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+  }
+
+  .brand span {
+    margin-left: 6px;
+    padding-left: 15px;
+    border-left: 1px solid #6b8794;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .tools {
+    gap: 24px;
+  }
+
+  .tools button {
+    gap: 8px;
+    padding: 6px 15px;
+    border-color: #70909d;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .tools button:hover {
+    background: #224a5b;
+  }
+
+  .hero {
+    background: #eff8f4;
+    background-size: auto 100%;
+  }
+
+  .heading {
+    min-height: 161px;
+    padding: 24px 0 20px;
+  }
+
+  .heading .govuk-heading-xl {
+    margin: 0;
+    color: inherit;
+    font-family: Arial, sans-serif;
+    font-size: clamp(32px, 3vw, 43px);
+    line-height: 1.15;
+    letter-spacing: -1.55px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .body {
+    padding: 23px 0 52px;
+  }
+
+  .duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .duo > * {
+    min-width: 0;
+  }
+
+  footer {
+    padding: 30px 0;
+    border-top: 1px solid var(--rule);
+    background: #e6edf0;
+    font-size: 14px;
+  }
+
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    margin-right: 15px;
+  }
+}
+
+@media screen {
+  .app-report {
+    container: report / inline-size;
+  }
+}
+
+@media (max-width: 1120px) {
+  .app-report .wrap {
+    width: 94%;
+  }
+
+  .app-report .hero {
+    background-size: 65% auto;
+  }
+
+  .app-report .duo {
+    gap: 13px;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-report .duo {
+    grid-template-columns: 1fr;
+  }
+
+  .app-report .hero {
+    background-size: 60% auto;
+  }
+
+  .app-report .tools {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-report .wrap {
+    width: 92%;
+  }
+
+  .app-report .brand {
+    gap: 5px;
+    font-size: 21px;
+  }
+
+  .app-report .brand span {
+    display: none;
+  }
+
+  .app-report header .wrap {
+    height: 56px;
+  }
+
+  .app-report .tools {
+    gap: 12px;
+  }
+
+  .app-report .tools button {
+    padding: 5px;
+    border: none;
+    font-size: 13px;
+  }
+
+  .app-report .hero {
+    background-position: right -25px bottom;
+    background-size: auto 89px;
+  }
+
+  .app-report .heading {
+    padding: 19px 0 73px;
+  }
+
+  .app-report .heading .govuk-heading-xl {
+    font-size: 30px;
+  }
+
+  .app-report .body {
+    padding-top: 14px;
+  }
+}
+
+@container report (max-width: 900px) {
+  .app-report .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-report .hero {
+    background-size: 60% auto;
+  }
+}
+
+@container report (max-width: 600px) {
+  .app-report .brand span {
+    display: none;
+  }
+
+  .app-report .brand {
+    gap: 5px;
+    font-size: 21px;
+  }
+
+  .app-report .tools {
+    gap: 8px;
+  }
+
+  .app-report .tools button {
+    padding: 5px;
+    font-size: 13px;
+  }
+
+  .app-report .hero {
+    background-size: auto 89px;
+  }
+
+  .app-report .heading {
+    padding-bottom: 75px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-report-template {
+    scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-report :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+@media print {
+  .app-report {
+    background: #ffffff;
+    font-size: 11px;
+    print-color-adjust: exact;
+  }
+
+  .app-report .wrap {
+    width: 100%;
+  }
+
+  .app-report .hero {
+    background: #ffffff;
+  }
+
+  .app-report .heading {
+    min-height: auto;
+    padding: 0;
+  }
+
+  .app-report .tools,
+  .app-report footer a {
+    display: none;
+  }
+
+  .app-report .duo {
+    display: block;
+  }
+}
+

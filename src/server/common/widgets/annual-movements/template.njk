@@ -1,0 +1,10 @@
+{% from "status.njk" import resourceStatus, widgetError %}
+{% from "chart/macro.njk" import chart %}
+{% macro annualMovements(id, heading = 'Annual movements') %}
+<article{% if id %} id="{{ id }}"{% endif %} data-widget="annual-movements" aria-busy="true">
+  <div class="head"><h2>{{ heading }}</h2><button type="button" data-mode>Show bars</button></div>
+  {{ widgetError() }}
+  {{ resourceStatus('movement-trends', 'annual movements') }}
+  {{ chart() }}
+</article>
+{% endmacro %}

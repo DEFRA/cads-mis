@@ -5,6 +5,7 @@ import { health } from './health/index.js'
 import { dashboard } from './dashboard/index.js'
 import { reportListing } from './reports/index.js'
 import { reportDetail } from './reports/report/index.js'
+import { holdingOverviewReport } from './reports/holding-overview/index.js'
 import { download } from './download/index.js'
 import { holdingOverview } from './holding-overview/index.js'
 
@@ -25,6 +26,7 @@ export const router = {
         dashboard,
         reportListing,
         reportDetail,
+        holdingOverviewReport,
         download,
         holdingOverview
       ])

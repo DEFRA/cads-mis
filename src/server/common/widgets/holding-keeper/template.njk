@@ -1,0 +1,34 @@
+{% from "status.njk" import resourceStatus, widgetError %}
+{% macro holdingKeeper(id, heading = 'Holding and keeper information') %}
+<article{% if id %} id="{{ id }}"{% endif %} data-widget="holding-keeper" aria-busy="true">
+  <h2>{{ heading }}</h2>
+  {{ widgetError() }}
+  {{ resourceStatus('holding', 'holding and keeper information') }}
+  <div data-content="holding" hidden>
+    <dl class="facts">
+      {% for field, label in [
+        ['cph', 'Holding number'], ['holdingType', 'Holding type'], ['cphType', 'CPH type'],
+        ['status', 'Status'], ['effectiveFrom', 'Active from'], ['effectiveTo', 'End date'],
+        ['licence', 'Licence'], ['mapReference', 'Map reference'], ['coordinates', 'Eastings / northings'],
+        ['keeper', 'Keeper'], ['address', 'Address'], ['telephone', 'Telephone'], ['email', 'Email'],
+        ['localAuthority', 'Local authority'], ['lastModified', 'Last update'], ['alternativeIdentifiers', 'Alternative identifiers']
+      ] %}
+        <div><dt>{{ label }}</dt><dd data-field="{{ field }}"></dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+  {{ resourceStatus('livestock', 'health and restrictions') }}
+  <div data-content="livestock" hidden>
+    <details><summary>Health and restrictions</summary>
+      <dl class="facts">
+        {% for field, label in [
+          ['enforcement', 'CI enforcement'], ['enforced', 'In force since'], ['restriction', 'Restriction'],
+          ['restricted', 'In force since'], ['bvd', 'BVD status'], ['updated', 'BVD last updated']
+        ] %}
+          <div><dt>{{ label }}</dt><dd data-health="{{ field }}"></dd></div>
+        {% endfor %}
+      </dl>
+    </details>
+  </div>
+</article>
+{% endmacro %}
