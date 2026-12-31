@@ -15,8 +15,6 @@ export class HoldingKeeperWidget {
     this.data = {}
   }
 
-  init() {}
-
   load(resource, data) {
     this.data[resource] = data
     this.update()

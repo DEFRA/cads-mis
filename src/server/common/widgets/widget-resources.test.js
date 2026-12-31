@@ -27,7 +27,8 @@ describe('widget resource identities', () => {
     cyclic.self = cyclic
     const sparse = [1, 2, 3]
     delete sparse[1]
-    for (const params of [NaN, sparse, cyclic]) {
+    const symbolKeyed = { [Symbol('key')]: 'value' }
+    for (const params of [NaN, sparse, cyclic, symbolKeyed]) {
       expect(() =>
         normaliseResource({ name: 'holding', params }, '/resources')
       ).toThrow(TypeError)

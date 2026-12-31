@@ -54,5 +54,5 @@ For this prototype, the holding-overview resource endpoint accepts a JSON
 fixtures after a random delay of three to eight seconds. All CPHs currently
 return the same sample data. The endpoint requires a session but does not yet
 enforce report-specific or holding-specific permissions; these are required
-before connecting real data. The fixture reader is temporary and uses the
-original JavaScript fixture from `public` or its built `.public` copy.
+before connecting real data. Its temporary mock responses are held as static
+JSON in `src/server/reports/holding-overview/resources.json`.

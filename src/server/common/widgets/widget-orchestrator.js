@@ -23,52 +23,91 @@ export class WidgetOrchestrator {
 
   init() {
     for (const widget of this.widgets) {
-      try {
-        const resources = widget.resources.map((resource) =>
-          normaliseResource(resource, this.resourceUrl)
-        )
-        const names = new Map()
-        for (const resource of resources) {
-          if (names.has(resource.slot)) {
-            throw new Error(`Duplicate widget resource slot: ${resource.slot}`)
-          }
-          const area = this.statusArea(widget, resource.slot)
-          if (
-            !area?.querySelector('[data-loading]') ||
-            !area.querySelector('[data-error]')
-          ) {
-            throw new Error(`Missing status for resource: ${resource.slot}`)
-          }
-          names.set(resource.slot, resource.key)
-        }
-        widget.init()
-        this.widgetResources.set(widget.element, names)
-        for (const resource of resources) {
-          if (!this.resources.has(resource.key)) {
-            this.resources.set(resource.key, resource)
-          }
-          if (!this.dependants.has(resource.key)) {
-            this.dependants.set(resource.key, [])
-          }
-          this.dependants.get(resource.key).push({ widget, resource })
-        }
-      } catch (error) {
-        showWidgetError(widget.element, error)
-      }
+      this.registerWidget(widget)
     }
-    this.root.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-retry]')
-      if (button && this.root.contains(button)) {
-        const widget = button.closest('[data-widget]')
-        const key = this.widgetResources.get(widget)?.get(button.dataset.retry)
-        if (key !== undefined) {
-          this.loadResource(key)
-        }
-      }
-    })
+    this.bindRetry()
     for (const resource of this.dependants.keys()) {
       this.loadResource(resource)
     }
+  }
+
+  registerWidget(widget) {
+    let resources
+    try {
+      resources = widget.resources.map((resource) =>
+        normaliseResource(resource, this.resourceUrl)
+      )
+    } catch (error) {
+      showWidgetError(widget.element, error)
+      return
+    }
+
+    const invalidReason = this.invalidResourceReason(widget, resources)
+    if (invalidReason) {
+      showWidgetError(widget.element, new Error(invalidReason))
+      return
+    }
+
+    try {
+      this.initialiseWidget(widget)
+    } catch (error) {
+      showWidgetError(widget.element, error)
+      return
+    }
+    this.registerDependencies(widget, resources)
+  }
+
+  initialiseWidget(widget) {
+    if (typeof widget.init === 'function') {
+      widget.init()
+    }
+  }
+
+  invalidResourceReason(widget, resources) {
+    const slots = new Set()
+    for (const descriptor of resources) {
+      if (slots.has(descriptor.slot)) {
+        return `Duplicate widget resource slot: ${descriptor.slot}`
+      }
+      slots.add(descriptor.slot)
+      const area = this.statusArea(widget, descriptor.slot)
+      if (
+        !area?.querySelector('[data-loading]') ||
+        !area.querySelector('[data-error]')
+      ) {
+        return `Missing status for resource: ${descriptor.slot}`
+      }
+    }
+    return null
+  }
+
+  registerDependencies(widget, resources) {
+    const slots = new Map()
+    for (const descriptor of resources) {
+      slots.set(descriptor.slot, descriptor.key)
+      if (!this.resources.has(descriptor.key)) {
+        this.resources.set(descriptor.key, descriptor)
+      }
+      if (!this.dependants.has(descriptor.key)) {
+        this.dependants.set(descriptor.key, [])
+      }
+      this.dependants.get(descriptor.key).push({ widget, descriptor })
+    }
+    this.widgetResources.set(widget.element, slots)
+  }
+
+  bindRetry() {
+    this.root.addEventListener('click', (event) => {
+      const button = event.target?.closest?.('[data-retry]')
+      if (!button || !this.root.contains(button)) {
+        return
+      }
+      const widget = button.closest('[data-widget]')
+      const key = this.widgetResources.get(widget)?.get(button.dataset.retry)
+      if (key !== undefined) {
+        this.loadResource(key)
+      }
+    })
   }
 
   statusArea(widget, name) {
@@ -102,7 +141,7 @@ export class WidgetOrchestrator {
 
   loadResource(key) {
     if (!this.dependants.has(key)) {
-      return
+      return Promise.resolve(undefined)
     }
     const resource = this.resources.get(key)
     if (this.data.has(key)) {
@@ -114,61 +153,73 @@ export class WidgetOrchestrator {
       return this.requests.get(key)
     }
 
-    const dependants = this.dependants.get(key)
-    dependants.forEach(({ widget, resource }) =>
-      this.setStatus(widget, resource, 'loading')
-    )
-    let response
+    const resourceDependants = this.dependants.get(key)
+    this.setDependantsStatus(resourceDependants, 'loading')
+    let responsePromise
     try {
-      response = this.requestResource(resource, this.fetchResource)
+      responsePromise = this.requestResource(resource, this.fetchResource)
     } catch (error) {
-      response = Promise.reject(error)
+      responsePromise = Promise.reject(error)
     }
-    const request = Promise.resolve(response)
-      .then(async (response) => {
-        if (
-          !response.ok ||
-          response.redirected ||
-          !response.headers.get('content-type')?.includes('application/json')
-        ) {
-          throw new Error('Unable to load resource')
-        }
-        const result = await response.json()
-        if (result.resource !== resource.name || result.data == null) {
-          throw new Error('Invalid resource response')
-        }
-        this.data.set(key, result.data)
-        this.deliver(key, result.data)
-        return result.data
+    const request = Promise.resolve(responsePromise)
+      .then((apiResponse) => this.readResourceData(apiResponse, resource.name))
+      .then((data) => {
+        this.data.set(key, data)
+        this.deliver(key, data)
+        return data
       })
       .catch((error) => {
         console.error('Resource failed to load', resource.name, error)
-        dependants.forEach(({ widget, resource }) =>
-          this.setStatus(widget, resource, 'error')
-        )
+        this.setDependantsStatus(resourceDependants, 'error')
       })
       .finally(() => this.requests.delete(key))
     this.requests.set(key, request)
     return request
   }
 
+  async readResourceData(apiResponse, resourceName) {
+    const contentType = apiResponse.headers.get('content-type')
+    if (
+      !apiResponse.ok ||
+      apiResponse.redirected ||
+      !contentType?.includes('application/json')
+    ) {
+      throw new Error('Unable to load resource')
+    }
+    const result = await apiResponse.json()
+    if (result.resource !== resourceName || result.data == null) {
+      throw new Error('Invalid resource response')
+    }
+    return result.data
+  }
+
+  setDependantsStatus(resourceDependants, status) {
+    for (const { widget, descriptor } of resourceDependants) {
+      this.setStatus(widget, descriptor, status)
+    }
+  }
+
   deliver(key, data) {
-    for (const { widget, resource } of this.dependants.get(key)) {
+    for (const { widget, descriptor } of this.dependants.get(key)) {
       try {
-        if (
-          resource.slot === resource.name &&
-          resource.params === undefined &&
-          resource.url === this.resourceUrl
-        ) {
-          widget.load(resource.name, data)
-        } else {
-          widget.load(resource.slot, data, resource)
-        }
-        this.setStatus(widget, resource, 'ready')
+        this.loadIntoWidget(widget, descriptor, data)
+        this.setStatus(widget, descriptor, 'ready')
       } catch (error) {
         console.error('Widget failed to render', error)
-        this.setStatus(widget, resource, 'error')
+        this.setStatus(widget, descriptor, 'error')
       }
     }
+  }
+
+  loadIntoWidget(widget, descriptor, data) {
+    const usesLegacyContract =
+      descriptor.slot === descriptor.name &&
+      descriptor.params === undefined &&
+      descriptor.url === this.resourceUrl
+    if (usesLegacyContract) {
+      widget.load(descriptor.name, data)
+      return
+    }
+    widget.load(descriptor.slot, data, descriptor)
   }
 }

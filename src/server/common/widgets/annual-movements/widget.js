@@ -15,7 +15,7 @@ export class AnnualMovementsWidget {
     })
   }
 
-  load(resource, data) {
+  load(_resource, data) {
     this.data = data
     this.update()
   }

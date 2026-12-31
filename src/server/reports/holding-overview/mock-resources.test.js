@@ -28,4 +28,18 @@ describe('mock holding overview resources', () => {
     expect(livestock.health).toHaveProperty('restriction')
     await expect(getMockResource('invalid')).rejects.toThrow('Unknown resource')
   })
+
+  test('loads the holding and movement-trend responses from JSON data', async () => {
+    const holding = await getMockResource('holding')
+    const trends = await getMockResource('movement-trends')
+
+    expect(holding.cph).toBe('1X/1XX/0XXX')
+    expect(holding.cads.keeper.name).toBe('Sample keeper 001')
+    expect(trends.observations).toHaveLength(31)
+    expect(trends.observations[0]).toMatchObject({
+      dimension: 'year',
+      period: '2019',
+      movementDirection: 'ON'
+    })
+  })
 })

@@ -1,0 +1,341 @@
+{
+  "holding": {
+    "id": "1X/1XX/0XXX",
+    "name": "Sample holding 001",
+    "code": "1X/1XX/0XXX",
+    "lastModified": "2026-12-09T23:59:00Z",
+    "cph": "1X/1XX/0XXX",
+    "resourceType": "icarLocationResource",
+    "identifier": {
+      "id": "1X/1XX/0XXX",
+      "scheme": "uk.gov.defra.cads.local-samples.masked-cph"
+    },
+    "timeZoneId": "Europe/London",
+    "meta": {
+      "source": "uk.gov.defra.cads.local-samples",
+      "sourceId": "1X/1XX/0XXX",
+      "modified": "2026-12-09T23:59:00Z",
+      "isDeleted": false
+    },
+    "cads": {
+      "coordinates": { "type": "Point", "coordinates": [0, 52] },
+      "movementRelationship": "Selected",
+      "holdingType": null,
+      "mapReference": null,
+      "keeper": {
+        "name": "Sample keeper 001",
+        "address": null,
+        "telephone": null,
+        "email": null
+      },
+      "localAuthority": null,
+      "species": ["Sheep", "Cattle", "Goat"],
+      "cphType": "Permanent",
+      "status": "Active",
+      "effectiveFrom": "2018-01-01",
+      "effectiveTo": null,
+      "licence": null,
+      "eastings": null,
+      "northings": null,
+      "herds": [
+        {
+          "status": "Active",
+          "productionPurpose": "Meat / breeding",
+          "maleCount": null,
+          "femaleCount": null,
+          "identifier": {
+            "scheme": "uk.gov.defra.cads.local-samples.herd",
+            "id": "TEST-HERD-001"
+          },
+          "specie": "Sheep"
+        },
+        {
+          "status": "Active",
+          "productionPurpose": "Beef / breeding",
+          "maleCount": 6,
+          "femaleCount": 14,
+          "identifier": {
+            "scheme": "uk.gov.defra.cads.local-samples.herd",
+            "id": "TEST-HERD-002"
+          },
+          "specie": "Cattle"
+        },
+        {
+          "status": "Active",
+          "productionPurpose": "Dairy / breeding",
+          "maleCount": null,
+          "femaleCount": null,
+          "identifier": {
+            "scheme": "uk.gov.defra.cads.local-samples.herd",
+            "id": "TEST-HERD-003"
+          },
+          "specie": "Goat"
+        }
+      ],
+      "stockBySpecies": [
+        {
+          "classification": {
+            "name": "Sheep inventory",
+            "species": "Sheep",
+            "count": 412
+          },
+          "cads": { "isEstimate": true }
+        },
+        {
+          "classification": {
+            "name": "Cattle inventory",
+            "species": "Cattle",
+            "count": 20
+          },
+          "cads": { "isEstimate": false }
+        },
+        {
+          "classification": {
+            "name": "Goat inventory",
+            "species": "Goat",
+            "count": 24
+          },
+          "cads": { "isEstimate": true }
+        }
+      ]
+    }
+  },
+  "movement-trends": {
+    "asOf": "2026-12-09T23:59:00Z",
+    "observations": [
+      {
+        "dimension": "year",
+        "period": "2019",
+        "movementDirection": "ON",
+        "numberOfMovements": 260,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2019",
+        "movementDirection": "OFF",
+        "numberOfMovements": 310,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2020",
+        "movementDirection": "ON",
+        "numberOfMovements": 240,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2020",
+        "movementDirection": "OFF",
+        "numberOfMovements": 295,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2021",
+        "movementDirection": "ON",
+        "numberOfMovements": 310,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2021",
+        "movementDirection": "OFF",
+        "numberOfMovements": 360,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2022",
+        "movementDirection": "ON",
+        "numberOfMovements": 305,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2022",
+        "movementDirection": "OFF",
+        "numberOfMovements": 360,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2023",
+        "movementDirection": "ON",
+        "numberOfMovements": 334,
+        "specie": null
+      },
+      {
+        "dimension": "year",
+        "period": "2023",
+        "movementDirection": "OFF",
+        "numberOfMovements": 451,
+        "specie": null
+      },
+      {
+        "dimension": "species",
+        "period": null,
+        "movementDirection": "ON",
+        "numberOfMovements": 1100,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "species",
+        "period": null,
+        "movementDirection": "OFF",
+        "numberOfMovements": 1200,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "species",
+        "period": null,
+        "movementDirection": "ON",
+        "numberOfMovements": 650,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "species",
+        "period": null,
+        "movementDirection": "OFF",
+        "numberOfMovements": 750,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "species",
+        "period": null,
+        "movementDirection": "ON",
+        "numberOfMovements": 120,
+        "specie": "Goat"
+      },
+      {
+        "dimension": "species",
+        "period": null,
+        "movementDirection": "OFF",
+        "numberOfMovements": 180,
+        "specie": "Goat"
+      },
+      {
+        "dimension": "year",
+        "period": "2019",
+        "movementDirection": null,
+        "numberOfMovements": 310,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "year",
+        "period": "2019",
+        "movementDirection": null,
+        "numberOfMovements": 195,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "year",
+        "period": "2019",
+        "movementDirection": null,
+        "numberOfMovements": 65,
+        "specie": "Goat"
+      },
+      {
+        "dimension": "year",
+        "period": "2020",
+        "movementDirection": null,
+        "numberOfMovements": 290,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "year",
+        "period": "2020",
+        "movementDirection": null,
+        "numberOfMovements": 180,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "year",
+        "period": "2020",
+        "movementDirection": null,
+        "numberOfMovements": 65,
+        "specie": "Goat"
+      },
+      {
+        "dimension": "year",
+        "period": "2021",
+        "movementDirection": null,
+        "numberOfMovements": 365,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "year",
+        "period": "2021",
+        "movementDirection": null,
+        "numberOfMovements": 235,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "year",
+        "period": "2021",
+        "movementDirection": null,
+        "numberOfMovements": 70,
+        "specie": "Goat"
+      },
+      {
+        "dimension": "year",
+        "period": "2022",
+        "movementDirection": null,
+        "numberOfMovements": 360,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "year",
+        "period": "2022",
+        "movementDirection": null,
+        "numberOfMovements": 230,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "year",
+        "period": "2022",
+        "movementDirection": null,
+        "numberOfMovements": 75,
+        "specie": "Goat"
+      },
+      {
+        "dimension": "year",
+        "period": "2023",
+        "movementDirection": null,
+        "numberOfMovements": 440,
+        "specie": "Sheep"
+      },
+      {
+        "dimension": "year",
+        "period": "2023",
+        "movementDirection": null,
+        "numberOfMovements": 260,
+        "specie": "Cattle"
+      },
+      {
+        "dimension": "year",
+        "period": "2023",
+        "movementDirection": null,
+        "numberOfMovements": 85,
+        "specie": "Goat"
+      }
+    ]
+  },
+  "livestock": {
+    "health": {
+      "enforcement": "No enforcement",
+      "restriction": "No restriction",
+      "bvd": "Unknown",
+      "updated": null
+    },
+    "events": [
+      ["Birth", 1, 65, 8],
+      ["Death", 1, 6, 1],
+      ["Export", 0, 18, 0],
+      ["Move on", 1, 45, 9],
+      ["Move off", 7, 38, 5],
+      ["Within business", 2, 6, 1]
+    ]
+  }
+}
