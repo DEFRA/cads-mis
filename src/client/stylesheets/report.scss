@@ -1,0 +1,10 @@
+@use 'application';
+// Explicit extensions allow the IDE to resolve these Sass partials.
+// stylelint-disable scss/load-partial-extension
+@use './report-layout.scss';
+@use './report-widgets.scss';
+// stylelint-enable scss/load-partial-extension
+
+
+
+

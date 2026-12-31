@@ -1,6 +1,8 @@
-{% from "status.njk" import resourceStatus %}
-<article id="get_location_keeper" data-widget="holding-keeper" aria-busy="true">
-  <h2>Holding and keeper information</h2>
+{% from "status.njk" import resourceStatus, widgetError %}
+{% macro holdingKeeper(id, heading = 'Holding and keeper information') %}
+<article{% if id %} id="{{ id }}"{% endif %} data-widget="holding-keeper" aria-busy="true">
+  <h2>{{ heading }}</h2>
+  {{ widgetError() }}
   {{ resourceStatus('holding', 'holding and keeper information') }}
   <div data-content="holding" hidden>
     <dl class="facts">
@@ -29,3 +31,4 @@
     </details>
   </div>
 </article>
+{% endmacro %}

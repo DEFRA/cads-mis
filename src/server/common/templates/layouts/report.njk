@@ -1,0 +1,38 @@
+<!doctype html>
+<html class="govuk-template app-report-template" lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>{% block pageTitle %}{{ pageTitle }} – {{ serviceName }}{% endblock %}</title>
+    {% block head %}
+      <link rel="stylesheet" href="{{ getAssetPath('stylesheets/report.scss') }}">
+    {% endblock %}
+  </head>
+  <body class="govuk-template__body app-report">
+    {% block skipLink %}
+      <a class="govuk-skip-link skip" href="#overview">Skip to report</a>
+    {% endblock %}
+    {% block header %}
+      <header>
+        <div class="wrap flex">
+          <a class="brand" href="/dashboard">CADS<span>Portal</span></a>
+          <div class="tools"><button id="print" type="button">Print</button></div>
+        </div>
+      </header>
+    {% endblock %}
+    {% block main %}
+      <main id="overview" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+    {% endblock %}
+    {% block footer %}
+      <footer>
+        <div class="wrap"><strong>{{ serviceName }}</strong> <a href="#overview">Back to top ↑</a></div>
+      </footer>
+    {% endblock %}
+    {% block bodyEnd %}
+      {% include "partials/application-script.njk" %}
+    {% endblock %}
+  </body>
+</html>

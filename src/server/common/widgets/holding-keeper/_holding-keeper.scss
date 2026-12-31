@@ -1,0 +1,31 @@
+[data-widget='holding-keeper'] .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 17px 22px;
+  margin: 0 0 14px;
+}
+
+[data-widget='holding-keeper'] .facts dt {
+  color: var(--muted, #506577);
+  font-size: 13px;
+}
+
+[data-widget='holding-keeper'] .facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  [data-widget='holding-keeper'] .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+}
+
+@container report (max-width: 600px) {
+  [data-widget='holding-keeper'] .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+}

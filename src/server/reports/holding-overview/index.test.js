@@ -42,6 +42,42 @@ describe('holding overview report', () => {
     mockDelay.mockResolvedValue()
   })
 
+  test('renders the report layout around the holding overview content', async () => {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/reports/cads-gb-reports/holding-overview/123'
+    })
+    const dom = new JSDOM(response.result)
+    const { document } = dom.window
+
+    expect(document.title).toBe('Holding overview – CADS PORTAL')
+    expect(
+      document.querySelector(
+        'link[rel="stylesheet"][href*="holding-overview."]'
+      )
+    ).not.toBeNull()
+    expect(
+      document.querySelector('link[rel="stylesheet"][href*="application"]')
+    ).toBeNull()
+    expect(response.result).not.toContain('holding_overview.css')
+    expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(1)
+    expect(
+      document.querySelector('a.govuk-skip-link').getAttribute('href')
+    ).toBe('#overview')
+    expect(document.querySelector('header #print')).not.toBeNull()
+    expect(document.querySelector('main#overview h1').textContent).toBe(
+      'Holding overview'
+    )
+    expect(
+      document.querySelector('main#overview [data-module="widget-report"]')
+    ).not.toBeNull()
+    expect(document.querySelector('footer a').getAttribute('href')).toBe(
+      '#overview'
+    )
+    expect(document.querySelectorAll('script')).toHaveLength(1)
+    dom.window.close()
+  })
+
   test('renders three widget templates without the demo scripts', async () => {
     const response = await server.inject({
       method: 'GET',

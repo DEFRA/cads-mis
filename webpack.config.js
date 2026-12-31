@@ -23,7 +23,9 @@ export default (_env, argv) => {
       application: {
         import: [
           './javascripts/application.js',
-          './stylesheets/application.scss'
+          './stylesheets/application.scss',
+          './stylesheets/report.scss',
+          './stylesheets/holding-overview.scss'
         ]
       }
     },
@@ -161,6 +163,10 @@ function createPlugins(baseDir, govukPath) {
         },
         {
           from: path.join(govukPath, 'dist/govuk/assets/rebrand'),
+          to: 'assets'
+        },
+        {
+          from: path.join(baseDir, 'src/client/assets'),
           to: 'assets'
         },
         {
