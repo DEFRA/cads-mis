@@ -61,10 +61,14 @@ export class WidgetOrchestrator {
       if (button && this.root.contains(button)) {
         const widget = button.closest('[data-widget]')
         const key = this.widgetResources.get(widget)?.get(button.dataset.retry)
-        if (key !== undefined) this.loadResource(key)
+        if (key !== undefined) {
+          this.loadResource(key)
+        }
       }
     })
-    for (const resource of this.dependants.keys()) this.loadResource(resource)
+    for (const resource of this.dependants.keys()) {
+      this.loadResource(resource)
+    }
   }
 
   statusArea(widget, name) {
@@ -88,20 +92,27 @@ export class WidgetOrchestrator {
     loading.hidden = status !== 'loading'
     error.hidden = status !== 'error'
     widget.pending ??= new Set()
-    if (status === 'loading') widget.pending.add(resource.slot)
-    else widget.pending.delete(resource.slot)
+    if (status === 'loading') {
+      widget.pending.add(resource.slot)
+    } else {
+      widget.pending.delete(resource.slot)
+    }
     widget.element.setAttribute('aria-busy', String(widget.pending.size > 0))
   }
 
   loadResource(key) {
-    if (!this.dependants.has(key)) return
+    if (!this.dependants.has(key)) {
+      return
+    }
     const resource = this.resources.get(key)
     if (this.data.has(key)) {
       const data = this.data.get(key)
       this.deliver(key, data)
       return Promise.resolve(data)
     }
-    if (this.requests.has(key)) return this.requests.get(key)
+    if (this.requests.has(key)) {
+      return this.requests.get(key)
+    }
 
     const dependants = this.dependants.get(key)
     dependants.forEach(({ widget, resource }) =>

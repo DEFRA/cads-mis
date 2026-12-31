@@ -24,7 +24,9 @@ export class AnnualMovementsWidget {
     this.element.querySelector('[data-mode]').textContent = this.line
       ? 'Show bars'
       : 'Show lines'
-    if (!this.data) return
+    if (!this.data) {
+      return
+    }
     renderChart(this.element, {
       ...movementChart(this.data, 'year'),
       title: 'Annual moves on and off',

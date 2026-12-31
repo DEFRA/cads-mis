@@ -9,7 +9,9 @@ function svgElement(parent, name, attributes = {}, text) {
   for (const [key, value] of Object.entries(attributes)) {
     node.setAttribute(key, value)
   }
-  if (text !== undefined) node.textContent = text
+  if (text !== undefined) {
+    node.textContent = text
+  }
   parent.append(node)
   return node
 }
@@ -25,7 +27,9 @@ function numeric(value) {
   ) {
     return null
   }
-  if (typeof value === 'string' && !value.trim()) return null
+  if (typeof value === 'string' && !value.trim()) {
+    return null
+  }
   const number = Number(value)
   return Number.isFinite(number) ? number : null
 }
@@ -225,7 +229,9 @@ export function renderChart(root, options) {
     hint.style.left = `${Math.min(75, Math.max(0, ((current + 0.5) * 100) / data.length))}%`
     hint.style.top = '8px'
     hint.hidden = false
-    if (announce) notice.textContent = describe(current)
+    if (announce) {
+      notice.textContent = describe(current)
+    }
   }
   function draw() {
     width = Math.max(300, plot.clientWidth || 640)
@@ -235,7 +241,9 @@ export function renderChart(root, options) {
     svg.replaceChildren()
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
     svgElement(svg, 'title', {}, title)
-    if (!isLine) addPatterns(svg, id, labels.length)
+    if (!isLine) {
+      addPatterns(svg, id, labels.length)
+    }
     const ticks = Math.round((axisMax - axisMin) / step)
     for (let index = 0; index <= ticks; index++) {
       const tick = Number((axisMin + index * step).toPrecision(12))
@@ -287,14 +295,19 @@ export function renderChart(root, options) {
           segment = []
         }
         data.forEach((row, index) => {
-          if (row.values[series] === null) flush()
-          else segment.push(`${centre(index)},${y(row.values[series])}`)
+          if (row.values[series] === null) {
+            flush()
+          } else {
+            segment.push(`${centre(index)},${y(row.values[series])}`)
+          }
         })
         flush()
       }
       data.forEach((row, index) => {
         const value = row.values[series]
-        if (value === null) return
+        if (value === null) {
+          return
+        }
         const barWidth = Math.min(35, (band * 0.7) / labels.length)
         const x = centre(index) + (series - (labels.length - 1) / 2) * barWidth
         const mark = isLine
@@ -328,7 +341,9 @@ export function renderChart(root, options) {
     hint.hidden = true
   }
   svg.onkeydown = (event) => {
-    if (event.key === 'Escape') hint.hidden = true
+    if (event.key === 'Escape') {
+      hint.hidden = true
+    }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
       inspect(current + (event.key === 'ArrowRight' ? 1 : -1), true)
@@ -336,7 +351,9 @@ export function renderChart(root, options) {
   }
   svg.onpointermove = (event) => {
     const bounds = svg.getBoundingClientRect()
-    if (!bounds.width) return
+    if (!bounds.width) {
+      return
+    }
     const x = ((event.clientX - bounds.left) * width) / bounds.width
     inspect(
       Math.floor(((x - left) / (width - rightMargin - left)) * data.length),

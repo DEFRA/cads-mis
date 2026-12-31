@@ -6,7 +6,9 @@ function canonicalise(value, ancestors = new Set()) {
   ) {
     return value
   }
-  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value
+  }
   if (
     typeof value !== 'object' ||
     ancestors.has(value) ||

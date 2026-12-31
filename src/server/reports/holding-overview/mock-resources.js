@@ -16,7 +16,9 @@ async function fixtures() {
   if (!fixturesPromise) {
     fixturesPromise = readFile(fixtureFile, 'utf8')
       .catch((error) => {
-        if (error.code !== 'ENOENT') throw error
+        if (error.code !== 'ENOENT') {
+          throw error
+        }
         return readFile(builtFixtureFile, 'utf8')
       })
       // This is a trusted, repository-owned JavaScript fixture, not user input.

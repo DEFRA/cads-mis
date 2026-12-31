@@ -25,7 +25,9 @@ describe('WidgetOrchestrator', () => {
       load: vi.fn()
     }
     const browserFetch = vi.fn(function () {
-      if (this !== globalThis) throw new TypeError('Illegal invocation')
+      if (this !== globalThis) {
+        throw new TypeError('Illegal invocation')
+      }
       return Promise.resolve({
         ok: true,
         redirected: false,

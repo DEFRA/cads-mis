@@ -7,7 +7,9 @@ export function movementChart(data, type) {
         : observation.movementDirection
           ? 'year'
           : 'speciesYear'
-    if (group !== type) continue
+    if (group !== type) {
+      continue
+    }
     const species = observation.specie === 'Goat' ? 'Goats' : observation.specie
     const category = group === 'species' ? species : observation.period
     const series = observation.movementDirection
@@ -15,7 +17,9 @@ export function movementChart(data, type) {
         ? 'On'
         : 'Off'
       : species
-    if (!rows.has(category)) rows.set(category, {})
+    if (!rows.has(category)) {
+      rows.set(category, {})
+    }
     rows.get(category)[series] = observation.numberOfMovements
   }
   const series =
